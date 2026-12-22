@@ -3,7 +3,7 @@
 A responsive web app to learn the most frequent lemmas of the Qur'an with
 flashcards and spaced repetition (FSRS).
 
-> Status: **step 0 — project skeleton**. No feature is implemented yet.
+> Status: **step 1 — data pipeline**. The app shows a debug list of the vocabulary.
 
 ## Goals
 
@@ -39,6 +39,7 @@ npm install        # install dependencies (like `uv sync`)
 npm run dev        # dev server on http://localhost:5173
 npm test           # run tests once
 npm run test:watch # run tests on file change
+npm run build:vocab # regenerate src/data/vocab.json from data/raw
 npm run lint       # lint
 npm run build      # type-check + production build into dist/
 ```
@@ -50,9 +51,12 @@ To test on a phone on the same Wi-Fi: `npm run dev -- --host`, then open the
 
 ```
 data/raw/        original dataset, never modified
+scripts/         data scripts (run with Node, no extra tooling)
+  vocab/         raw → app vocabulary: validation + transformation (tested)
 public/          static assets served as-is
 src/
-  domain/        pure business logic (SRS, queue, progress) — tested
+  data/          generated vocab.json (committed, do not edit by hand)
+  domain/        pure business logic and types (SRS, queue, progress)
   App.tsx        UI entry point
 ```
 
@@ -74,8 +78,20 @@ src/
 - Translations were written and reviewed with AI assistance and cross-checked
   against sources, without validation by a specialist.
 
-Any transformation needed by the app will be done by a reproducible script,
-never by editing the raw files.
+### Data pipeline
+
+`npm run build:vocab` reads `data/raw/quran_vocab_v1_1.json`, validates it and
+writes `src/data/vocab.json`, the only file the app loads.
+
+- **Validation** (fails with the full list of problems): entry count vs
+  metadata, contiguous ranks, unique well-formed ids, required translations,
+  Arabic letters and NFC normalisation, known categories, `verb_form` on verbs
+  only, decreasing occurrences, boolean flags.
+- **Transformation**: keeps only the fields the app needs, renames them in
+  camelCase, turns empty strings into `null` and `yes`/`no` into booleans.
+  Text values (Arabic, translations, notes) are copied verbatim.
+  Provenance fields stay in `data/raw/`.
+- The generated file is committed; a test fails if it is out of date.
 
 ## Technical decisions
 
@@ -86,4 +102,6 @@ never by editing the raw files.
 | 2026-12-22 | Local persistence first; Supabase (magic link auth, sync) after the MVP. |
 | 2026-12-22 | User progress keyed by `lemma_id`, stored apart from vocabulary content. |
 | 2026-12-22 | Data scripts written in TypeScript (single toolchain).                   |
+| 2026-12-23 | Raw JSON (not CSV) is the pipeline input: same data, typed numbers, metadata. |
+| 2026-12-23 | Hand-written validation, no schema library.                             |
 | 2026-12-22 | Hosting deferred; Cloudflare Pages or Vercel are the leading candidates. |

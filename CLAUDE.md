@@ -23,7 +23,8 @@ for stack, commands and decision log.
 - `data/raw/` is read-only: never modify, regenerate or "fix" translations.
 - Never generate or rewrite translations with an LLM.
 - Preserve `lemma_id`, Arabic diacritics, UTF-8, metadata and provenance.
-- Transformations go through reproducible, documented scripts.
+- Transformations go through `npm run build:vocab` (`scripts/vocab/transform.ts`);
+  `src/data/vocab.json` is generated — never edit it by hand.
 - User progress references `lemma_id` only, so the dataset can evolve.
 
 ## Architecture
@@ -38,6 +39,7 @@ for stack, commands and decision log.
 - 556 entries; `مَا` appears twice (noun rank 12, particle rank 20) → needs a
   disambiguation hint on the card front.
 - `الـ` (rank 2) has 0 % coverage share by design.
-- For verbs, `part_of_speech_en` holds tense codes (`IMPF,PERF`); display
-  `category` + `verb_form` instead.
+- For verbs, `part_of_speech_en` holds tense codes (`IMPF,PERF`) → mapped to
+  `partOfSpeech: null`. A few non-verbs also hold raw codes (`NEG`, `FUT`, `EXL`,
+  `M`, `INTG,COND`): don't display `partOfSpeech` as-is without a mapping.
 - Booleans are stored as strings (`True`/`False`, `yes`/`no`).
