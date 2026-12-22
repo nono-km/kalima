@@ -3,7 +3,23 @@
 A responsive web app to learn the most frequent lemmas of the Qur'an with
 flashcards and spaced repetition (FSRS).
 
-> Status: **step 1 — data pipeline**. The app shows a debug list of the vocabulary.
+> Status: **local MVP**. Review sessions, FSRS scheduling, dashboard, settings
+> and backup work locally. Accounts, sync (Supabase) and deployment are next.
+
+## Features
+
+- **Review** — daily session: due reviews first, then new words in frequency
+  order (limited per day). Tap the card (or press Space) to reveal; rate with
+  *À revoir / Difficile / Correct / Facile* (keys 1–4). Each button shows when
+  the card will come back.
+- **Card** — front: vocalised lemma only (plus a category hint for homographs
+  such as مَا). Back: main translation, other senses, root, nature, frequency,
+  optional linguistic note.
+- **Progress** — acquired / learning / not started vs the goal, due today,
+  theoretical lexical coverage, activity over 30 days.
+- **Settings** — goal (100 / 250 / 500 / 556 words), new words per day,
+  translation language (FR/EN), backup export/import, reset.
+- Installable on a phone home screen (web app manifest), light and dark themes.
 
 ## Goals
 
@@ -23,7 +39,8 @@ never a percentage of actual understanding of the Qur'an.
 | Build / dev    | Vite                       | Fast dev server, outputs static files                      |
 | Tests          | Vitest                     | Vite-native test runner (pytest equivalent)                |
 | Lint           | oxlint                     | Shipped by the Vite template, fast, zero config            |
-| SRS (planned)  | `ts-fsrs`                  | Reference FSRS implementation, maintained                  |
+| SRS            | `ts-fsrs` (FSRS-7)         | Reference FSRS implementation, maintained                  |
+| Arabic font    | Amiri (`@fontsource/amiri`) | Classic Naskh, good vowel placement, self-hosted          |
 | Storage        | Browser `localStorage` (MVP) → Supabase (later) | No server needed for the MVP           |
 
 The app is a **static single-page application**: `npm run build` produces plain
@@ -56,8 +73,16 @@ scripts/         data scripts (run with Node, no extra tooling)
 public/          static assets served as-is
 src/
   data/          generated vocab.json (committed, do not edit by hand)
-  domain/        pure business logic and types (SRS, queue, progress)
-  App.tsx        UI entry point
+  domain/        pure logic, no React, no storage — unit tested
+    vocab.ts       vocabulary types
+    srs.ts         wrapper around ts-fsrs (the only file importing it)
+    studyDay.ts    study day boundaries (day starts at 04:00)
+    queue.ts       which card comes next
+    progress.ts    dashboard indicators
+    settings.ts    user settings and defaults
+  storage/       persistence: AppData model, JSON validation, localStorage
+  ui/            React screens and components
+  App.tsx        app shell and navigation
 ```
 
 ## Dataset
@@ -93,6 +118,55 @@ writes `src/data/vocab.json`, the only file the app loads.
   Provenance fields stay in `data/raw/`.
 - The generated file is committed; a test fails if it is out of date.
 
+## How spaced repetition works here
+
+FSRS models each card's memory with a *stability* (how many days until the
+recall probability drops to 90 %) and a *difficulty*. After each answer it
+updates both and schedules the next review when recall is predicted to fall
+to the target retention.
+
+| Setting            | Value                  | Where                       |
+| ------------------ | ---------------------- | --------------------------- |
+| Target retention   | 90 %                   | `DESIRED_RETENTION`, srs.ts |
+| Model              | FSRS-7 default weights | ts-fsrs                     |
+| Interval fuzz      | on                     | srs.ts                      |
+| Study day starts   | 04:00 local time       | studyDay.ts                 |
+| Learn-ahead        | 20 min                 | queue.ts                    |
+
+**Definitions used by the dashboard**
+
+- *Studied*: answered at least once.
+- *Acquired*: in long-term review with stability ≥ 21 days (Anki's "mature").
+- *Learning*: studied but not acquired.
+- *Theoretical lexical coverage*: sum of the coverage share of acquired lemmas.
+
+**Queue rules**: a card in long-term review is due for the whole study day of
+its due date; a card in learning steps is due at its exact time. Due cards
+come first (most overdue first), then new cards by rank within the goal, up to
+the daily limit; when nothing else is left, learning cards due within 20 minutes
+are shown early. Lowering the goal never hides cards already studied.
+
+## User data
+
+Everything is stored in the browser (`localStorage`, key `quran-vocab:data`):
+settings, FSRS state per `lemma_id`, and the full answer history (append-only,
+kept for statistics, future sync and FSRS parameter optimisation).
+
+- Progress only references `lemma_id`, so the dataset can be corrected without
+  losing progress; ids that disappear from the dataset are simply ignored.
+- Unreadable stored data is never deleted: a copy is kept under another key.
+- **Backups**: Settings → *Exporter la progression* downloads a JSON file that
+  *Importer une sauvegarde* restores (validated before replacing anything).
+  On iPhone, Safari may evict data of sites unused for several days: add the
+  app to the home screen and export regularly until sync exists.
+
+## Known limitations
+
+- No sync between devices yet (planned: Supabase with magic link).
+- No offline mode (no service worker yet); the page needs the network to load.
+- No undo of the last answer.
+- `partOfSpeech` is not displayed: some raw values are codes (`NEG`, `FUT`…).
+
 ## Technical decisions
 
 | Date       | Decision                                                                 |
@@ -105,3 +179,9 @@ writes `src/data/vocab.json`, the only file the app loads.
 | 2026-12-23 | Raw JSON (not CSV) is the pipeline input: same data, typed numbers, metadata. |
 | 2026-12-23 | Hand-written validation, no schema library.                             |
 | 2026-12-22 | Hosting deferred; Cloudflare Pages or Vercel are the leading candidates. |
+| 2026-12-23 | ts-fsrs v6 with FSRS-7 defaults, retention 90 %, fuzz on.               |
+| 2026-12-23 | "Acquired" = stability ≥ 21 days; study day starts at 04:00.            |
+| 2026-12-23 | No review limit per day; only new cards are limited.                    |
+| 2026-12-23 | Single localStorage key behind an `AppDataRepository` interface.        |
+| 2026-12-23 | Amiri self-hosted via npm; no router (3 tabs held in React state).      |
+| 2026-12-23 | Homographs get a category hint on the card front.                       |

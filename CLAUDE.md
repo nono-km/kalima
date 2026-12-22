@@ -31,14 +31,19 @@ for stack, commands and decision log.
 
 - `src/domain/`: pure TypeScript logic (scheduler, queue, progress stats),
   independent from React and storage; covered by Vitest tests.
-- Storage behind a small interface: localStorage now, Supabase later.
-- Static SPA, no backend.
+  `srs.ts` is the only file allowed to import `ts-fsrs`.
+- `src/storage/`: `AppDataRepository` interface; localStorage now, Supabase later.
+  Stored JSON has `schemaVersion` — bump it and migrate if the shape changes.
+- `src/ui/`: React screens; no business rules there (put them in domain + tests).
+- Static SPA, no backend, no router.
+- Visual check: Playwright screenshots (installed outside the repo, not a dependency).
 
 ## Known dataset facts
 
 - 556 entries; `مَا` appears twice (noun rank 12, particle rank 20) → needs a
   disambiguation hint on the card front.
 - `الـ` (rank 2) has 0 % coverage share by design.
+- ts-fsrs v6 cards hold `Date` objects: (de)serialise via `serializeCard` / `deserializeCard`.
 - For verbs, `part_of_speech_en` holds tense codes (`IMPF,PERF`) → mapped to
   `partOfSpeech: null`. A few non-verbs also hold raw codes (`NEG`, `FUT`, `EXL`,
   `M`, `INTG,COND`): don't display `partOfSpeech` as-is without a mapping.
