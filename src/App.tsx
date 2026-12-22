@@ -1,42 +1,46 @@
-import vocab from './data/vocab.json'
-import type { VocabDataset } from './domain/vocab'
+import { useState } from 'react'
+import { createLocalStorageRepository } from './storage/localStorageRepository'
+import { ProgressScreen } from './ui/ProgressScreen'
+import { ReviewScreen } from './ui/ReviewScreen'
+import { SettingsScreen } from './ui/SettingsScreen'
+import { useAppData } from './ui/useAppData'
 
-const dataset = vocab as VocabDataset
+const repository = createLocalStorageRepository()
 
-// Temporary debug view: checks that the dataset loads and that Arabic renders well.
+const TABS = [
+  { id: 'review', label: 'Réviser' },
+  { id: 'progress', label: 'Progrès' },
+  { id: 'settings', label: 'Réglages' },
+] as const
+
+type TabId = (typeof TABS)[number]['id']
+
 function App() {
+  const [tab, setTab] = useState<TabId>('review')
+  const { data, studyState, lastAnswerAt, answer, updateSettings, replaceData } = useAppData(repository)
+
   return (
-    <main className="debug">
-      <h1>Quran Vocab — données ({dataset.entries.length} lemmes, v{dataset.datasetVersion})</h1>
-      <table>
-        <thead>
-          <tr>
-            <th>#</th>
-            <th>Lemme</th>
-            <th>Traduction</th>
-            <th>Catégorie</th>
-            <th>Racine</th>
-            <th>Occ.</th>
-          </tr>
-        </thead>
-        <tbody>
-          {dataset.entries.map((entry) => (
-            <tr key={entry.id}>
-              <td>{entry.rank}</td>
-              <td lang="ar" dir="rtl" className="arabic">
-                {entry.lemma}
-              </td>
-              <td>{entry.translations.fr.flashcard}</td>
-              <td>{entry.verbForm ?? entry.category}</td>
-              <td lang="ar" dir="rtl">
-                {entry.root ?? '—'}
-              </td>
-              <td>{entry.occurrences}</td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </main>
+    <div className="app">
+      <main className="screen">
+        {tab === 'review' && <ReviewScreen studyState={studyState} lastAnswerAt={lastAnswerAt} onAnswer={answer} />}
+        {tab === 'progress' && <ProgressScreen studyState={studyState} />}
+        {tab === 'settings' && <SettingsScreen data={data} onChange={updateSettings} onReplaceData={replaceData} />}
+      </main>
+
+      <nav className="tabs" aria-label="Navigation principale">
+        {TABS.map(({ id, label }) => (
+          <button
+            key={id}
+            type="button"
+            className="tab"
+            aria-current={tab === id ? 'page' : undefined}
+            onClick={() => setTab(id)}
+          >
+            {label}
+          </button>
+        ))}
+      </nav>
+    </div>
   )
 }
 
