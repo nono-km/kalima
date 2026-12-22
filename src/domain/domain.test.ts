@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest'
+import { nextLearnStep, startLearnSession } from './learnSession'
 import { dailyActivity, summarizeProgress } from './progress'
 import {
   addLearnMoreBatch,
-  getNextCard,
   isDue,
   LEARN_MORE_BATCH,
   newCardsIntroducedToday,
@@ -62,9 +62,11 @@ describe('srs', () => {
 
 describe('queue', () => {
   const now = at(2026, 1, 10, 9)
+  /** First step of a fresh daily session. */
+  const firstStep = (state: StudyState, when: Date) => nextLearnStep(state, startLearnSession(), when)
 
   it('introduces new cards by frequency rank', () => {
-    expect(getNextCard(makeState(5), now)).toMatchObject({ entry: { rank: 1 }, kind: 'new' })
+    expect(firstStep(makeState(5), now)).toMatchObject({ entry: { rank: 1 }, kind: 'discover' })
   })
 
   it('stops introducing new cards after the daily limit', () => {
@@ -72,20 +74,20 @@ describe('queue', () => {
     state = answer(state, 'wn_test1', 'easy', now)
     state = answer(state, 'wn_test2', 'easy', now)
     expect(newCardsIntroducedToday(state.reviewLog, now)).toBe(2)
-    expect(getNextCard(state, now)).toBeNull()
+    expect(firstStep(state, now)).toBeNull()
     // Next study day, the quota is available again.
-    expect(getNextCard(state, at(2026, 1, 11, 9))).toMatchObject({ entry: { rank: 3 }, kind: 'new' })
+    expect(firstStep(state, at(2026, 1, 11, 9))).toMatchObject({ entry: { rank: 3 }, kind: 'discover' })
   })
 
   it('lets the user learn one more batch once the daily limit is reached', () => {
     let state = makeState(20, { newCardsPerDay: 2 })
     state = answer(state, 'wn_test1', 'easy', now)
     state = answer(state, 'wn_test2', 'easy', now)
-    expect(getNextCard(state, now)).toBeNull()
+    expect(firstStep(state, now)).toBeNull()
 
     state = { ...state, extraNewCards: addLearnMoreBatch(state, now) }
     expect(remainingNewToday(state, now)).toBe(LEARN_MORE_BATCH)
-    expect(getNextCard(state, now)).toMatchObject({ entry: { rank: 3 }, kind: 'new' })
+    expect(firstStep(state, now)).toMatchObject({ entry: { rank: 3 }, kind: 'discover' })
     // The extra batch only applies to the day it was requested.
     expect(remainingNewToday(state, at(2026, 1, 11, 9))).toBe(2)
   })
@@ -93,20 +95,20 @@ describe('queue', () => {
   it('never introduces cards beyond the goal', () => {
     let state = makeState(5, { goal: 1 })
     state = answer(state, 'wn_test1', 'easy', now)
-    expect(getNextCard(state, now)).toBeNull()
+    expect(firstStep(state, now)).toBeNull()
   })
 
   it('shows due reviews before new cards', () => {
     let state = makeState(5)
     state = answer(state, 'wn_test3', 'good', at(2026, 1, 1, 9))
     const dueDay = state.cards.wn_test3.dueAt
-    expect(getNextCard(state, dueDay)).toMatchObject({ entry: { rank: 3 }, kind: 'review' })
+    expect(firstStep(state, dueDay)).toMatchObject({ entry: { rank: 3 }, kind: 'review' })
   })
 
   it('brings a card answered "again" back in the same session', () => {
     let state = makeState(1)
     state = answer(state, 'wn_test1', 'again', now)
-    expect(getNextCard(state, now)).toMatchObject({ entry: { rank: 1 }, kind: 'review' })
+    expect(firstStep(state, now)).toMatchObject({ entry: { rank: 1 }, kind: 'review' })
   })
 
   it('treats a review card due later today as due now, but not one due tomorrow', () => {
@@ -120,7 +122,7 @@ describe('queue', () => {
   it('ignores progress for lemmas no longer in the dataset', () => {
     let state = makeState(1, { goal: 0 })
     state = answer(state, 'removed_id', 'again', now)
-    expect(getNextCard(state, now)).toBeNull()
+    expect(firstStep(state, now)).toBeNull()
   })
 })
 
