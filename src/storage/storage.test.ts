@@ -40,6 +40,11 @@ describe('app data serialisation', () => {
     expect(() => fromStored(broken)).toThrow(InvalidAppDataError)
   })
 
+  it('accepts data saved before "learn more" existed', () => {
+    const { extraNewCards: _omitted, ...older } = toStored(sampleData())
+    expect(fromStored(older).extraNewCards).toEqual({})
+  })
+
   it('fills settings added after the backup was made with defaults', () => {
     const stored = { ...toStored(sampleData()), settings: { goal: 250 } }
     expect(fromStored(stored).settings).toMatchObject({ goal: 250, newCardsPerDay: 10, translationLanguage: 'fr' })

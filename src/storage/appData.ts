@@ -11,6 +11,8 @@ export interface AppData {
   settings: Settings
   cards: Record<string, SrsCard>
   reviewLog: ReviewLogEntry[]
+  /** "Learn more" batches: extra new cards allowed per study day (YYYY-MM-DD). */
+  extraNewCards: Record<string, number>
 }
 
 /** JSON shape, used for localStorage and backup files. */
@@ -20,6 +22,7 @@ export interface StoredAppData {
   settings: Settings
   cards: Record<string, StoredCard>
   reviewLog: ReviewLogEntry[]
+  extraNewCards: Record<string, number>
 }
 
 /** Storage port: localStorage today, Supabase later, same interface. */
@@ -28,7 +31,12 @@ export interface AppDataRepository {
   save(data: AppData): void
 }
 
-export const emptyAppData = (): AppData => ({ settings: { ...DEFAULT_SETTINGS }, cards: {}, reviewLog: [] })
+export const emptyAppData = (): AppData => ({
+  settings: { ...DEFAULT_SETTINGS },
+  cards: {},
+  reviewLog: [],
+  extraNewCards: {},
+})
 
 export function toStored(data: AppData, now = new Date()): StoredAppData {
   return {
@@ -37,6 +45,7 @@ export function toStored(data: AppData, now = new Date()): StoredAppData {
     settings: data.settings,
     cards: Object.fromEntries(Object.entries(data.cards).map(([id, card]) => [id, serializeCard(card)])),
     reviewLog: data.reviewLog,
+    extraNewCards: data.extraNewCards,
   }
 }
 
@@ -81,5 +90,7 @@ export function fromStored(raw: unknown): AppData {
     settings: { ...DEFAULT_SETTINGS, ...(raw.settings as Partial<Settings>) },
     cards,
     reviewLog: raw.reviewLog as ReviewLogEntry[],
+    // Added after the first release: absent from older data and backups.
+    extraNewCards: isRecord(raw.extraNewCards) ? (raw.extraNewCards as Record<string, number>) : {},
   }
 }

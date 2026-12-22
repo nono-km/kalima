@@ -32,6 +32,7 @@ export function makeState(entryCount: number, settings: Partial<Settings> = {}):
     cards: {},
     reviewLog: [],
     settings: { ...DEFAULT_SETTINGS, ...settings },
+    extraNewCards: {},
   }
 }
 

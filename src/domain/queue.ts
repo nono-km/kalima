@@ -15,7 +15,12 @@ export interface StudyState {
   cards: Record<string, SrsCard>
   reviewLog: ReviewLogEntry[]
   settings: Settings
+  /** Extra new cards allowed per study day ("learn 5 more"), keyed by study day. */
+  extraNewCards: Record<string, number>
 }
+
+/** Size of one "learn more" batch. */
+export const LEARN_MORE_BATCH = 5
 
 export type CardKind = 'new' | 'review'
 
@@ -43,9 +48,25 @@ export function unseenEntries(state: StudyState): VocabEntry[] {
   return state.entries.filter((entry) => entry.rank <= state.settings.goal && !state.cards[entry.id])
 }
 
+/** Daily limit of new cards: the setting plus any "learn more" batches added today. */
+export function newCardsQuotaToday(state: StudyState, now: Date): number {
+  return state.settings.newCardsPerDay + (state.extraNewCards[studyDayKey(now)] ?? 0)
+}
+
 export function remainingNewToday(state: StudyState, now: Date): number {
-  const quota = Math.max(0, state.settings.newCardsPerDay - newCardsIntroducedToday(state.reviewLog, now))
+  const quota = Math.max(0, newCardsQuotaToday(state, now) - newCardsIntroducedToday(state.reviewLog, now))
   return Math.min(quota, unseenEntries(state).length)
+}
+
+/**
+ * Raises today's new-card limit by one batch, counted from what was already introduced,
+ * so the next session holds exactly `LEARN_MORE_BATCH` new words.
+ */
+export function addLearnMoreBatch(state: StudyState, now: Date): Record<string, number> {
+  const today = studyDayKey(now)
+  const introduced = newCardsIntroducedToday(state.reviewLog, now)
+  const extra = Math.max(0, introduced + LEARN_MORE_BATCH - state.settings.newCardsPerDay)
+  return { ...state.extraNewCards, [today]: extra }
 }
 
 /** Studied entries due now, most overdue first. Entries no longer in the dataset are ignored. */

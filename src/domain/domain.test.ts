@@ -1,6 +1,14 @@
 import { describe, expect, it } from 'vitest'
 import { dailyActivity, summarizeProgress } from './progress'
-import { getNextCard, isDue, newCardsIntroducedToday, type StudyState } from './queue'
+import {
+  addLearnMoreBatch,
+  getNextCard,
+  isDue,
+  LEARN_MORE_BATCH,
+  newCardsIntroducedToday,
+  remainingNewToday,
+  type StudyState,
+} from './queue'
 import { createCard, deserializeCard, previewDueDates, reviewCard, serializeCard, type ReviewRating } from './srs'
 import { studyDayKey, studyDayStart } from './studyDay'
 import { at, makeEntry, makeState } from './testFixtures'
@@ -67,6 +75,19 @@ describe('queue', () => {
     expect(getNextCard(state, now)).toBeNull()
     // Next study day, the quota is available again.
     expect(getNextCard(state, at(2026, 1, 11, 9))).toMatchObject({ entry: { rank: 3 }, kind: 'new' })
+  })
+
+  it('lets the user learn one more batch once the daily limit is reached', () => {
+    let state = makeState(20, { newCardsPerDay: 2 })
+    state = answer(state, 'wn_test1', 'easy', now)
+    state = answer(state, 'wn_test2', 'easy', now)
+    expect(getNextCard(state, now)).toBeNull()
+
+    state = { ...state, extraNewCards: addLearnMoreBatch(state, now) }
+    expect(remainingNewToday(state, now)).toBe(LEARN_MORE_BATCH)
+    expect(getNextCard(state, now)).toMatchObject({ entry: { rank: 3 }, kind: 'new' })
+    // The extra batch only applies to the day it was requested.
+    expect(remainingNewToday(state, at(2026, 1, 11, 9))).toBe(2)
   })
 
   it('never introduces cards beyond the goal', () => {
