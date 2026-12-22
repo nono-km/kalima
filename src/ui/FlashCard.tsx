@@ -18,45 +18,41 @@ export function FlashCard({ entry, language, showTransliteration, revealed, onRe
   const showFullSenses = translation.full !== translation.flashcard
 
   return (
-    <article className="card" aria-live="polite">
-      <button
-        type="button"
-        className="card-front"
-        onClick={onReveal}
-        disabled={revealed}
-        // Tapping the card is a shortcut; keyboard and screen-reader users get the explicit button below.
-        tabIndex={-1}
-      >
+    // Tapping anywhere on the card reveals it (touch shortcut); keyboard and screen-reader
+    // users have the explicit "Afficher la réponse" button and the Space key.
+    <article className={revealed ? 'card' : 'card card-hidden'} aria-live="polite" onClick={revealed ? undefined : onReveal}>
+      <div className="card-front">
         <span className="card-lemma" lang="ar" dir="rtl">
           {entry.lemma}
         </span>
         {homographIds.has(entry.id) && <span className="card-hint">{categoryLabel(entry.category)}</span>}
+        {revealed && showTransliteration && (
+          <span className="card-transliteration" lang="ar-Latn">
+            {entry.transliteration}
+          </span>
+        )}
+        {isSpeechSupported() && (
+          <button
+            type="button"
+            className="listen-button"
+            onClick={(event) => {
+              event.stopPropagation() // listening must not reveal the answer
+              setNoVoice(!speakArabic(entry.lemma))
+            }}
+            aria-keyshortcuts="L"
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5zM15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11" />
+            </svg>
+            Écouter
+          </button>
+        )}
+        {noVoice && <p className="card-caution">Aucune voix arabe n’est installée sur cet appareil.</p>}
         {!revealed && <span className="card-tap">Touchez la carte pour voir le sens</span>}
-      </button>
+      </div>
 
       {revealed && (
         <div className="card-back">
-          <div className="card-pronunciation">
-            {showTransliteration && (
-              <span className="card-transliteration" lang="ar-Latn">
-                {entry.transliteration}
-              </span>
-            )}
-            {isSpeechSupported() && (
-              <button
-                type="button"
-                className="icon-button listen-button"
-                onClick={() => setNoVoice(!speakArabic(entry.lemma))}
-                aria-label="Écouter le mot"
-                aria-keyshortcuts="L"
-              >
-                <svg viewBox="0 0 24 24" aria-hidden="true">
-                  <path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5zM15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11" />
-                </svg>
-              </button>
-            )}
-          </div>
-          {noVoice && <p className="card-caution">Aucune voix arabe n’est installée sur cet appareil.</p>}
           <p className="card-answer">{translation.flashcard}</p>
           {showFullSenses && <p className="card-senses">{translation.full}</p>}
 

@@ -119,7 +119,7 @@ function Session({ studyState, now, next, remaining, progress, onAnswer, onExit 
         setRevealed(true)
       } else if (revealed && ['1', '2', '3', '4'].includes(event.key)) {
         onAnswer(next.id, REVIEW_RATINGS[Number(event.key) - 1])
-      } else if (revealed && (event.key === 'l' || event.key === 'L')) {
+      } else if (event.key === 'l' || event.key === 'L') {
         speakArabic(next.lemma)
       } else if (event.key === 'Escape') {
         onExit()

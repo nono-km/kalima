@@ -13,9 +13,9 @@ flashcards and spaced repetition (FSRS).
   *À revoir / Difficile / Correct / Facile* (keys 1–4). Each button shows when
   the card will come back.
 - **Card** — front: vocalised lemma only (plus a category hint for homographs
-  such as مَا). Back: pronunciation (Latin transliteration, can be hidden) with
-  a listen button, main translation, other senses, root, nature, frequency,
-  optional linguistic note.
+  such as مَا) and a *Listen* button (available on both sides). Back: Latin
+  transliteration (can be hidden), main translation, other senses, root,
+  nature, frequency, optional linguistic note.
 - **Progress** — acquired / learning / not started vs the goal, due today,
   theoretical lexical coverage, activity over 30 days.
 - **Settings** — goal (100 / 250 / 500 / 556 words), new words per day,
@@ -124,7 +124,8 @@ src/
   reading exercise; Settings → *Prononciation* hides it.
 - **Audio** uses the device's speech synthesis (Web Speech API, Arabic voice,
   rate 0.8): free, offline, no dependency, but robotic and sometimes imprecise
-  on one-letter particles. Key `L` plays it during a session.
+  on one-letter particles. The *Écouter* button sits under the word on both
+  sides of the card (it never reveals the answer); key `L` plays it too.
 
 ### Data pipeline
 

@@ -294,25 +294,21 @@ button {
   background: var(--surface);
 }
 
+.card-hidden {
+  cursor: pointer;
+}
+
 .card-front {
   display: grid;
   justify-items: center;
   align-content: center;
-  gap: 0.5rem;
-  padding: 0;
-  border: 0;
-  background: none;
-  cursor: pointer;
-}
-
-.card-front:disabled {
-  cursor: default;
+  gap: 0.75rem;
 }
 
 .card-lemma {
   font-family: var(--font-arabic);
   font-size: clamp(3.75rem, 17vw, 5.5rem);
-  line-height: 1.75; /* room for stacked diacritics */
+  line-height: 2.1; /* Amiri Quran sets marks far above and below: keep room for them */
   color: var(--label);
 }
 
@@ -326,7 +322,7 @@ button {
 }
 
 .card-tap {
-  margin-top: 1rem;
+  margin-top: 0.5rem;
   color: var(--tertiary);
   font-size: 0.9375rem;
 }
@@ -344,22 +340,40 @@ button {
   }
 }
 
-.card-pronunciation {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.25rem;
-  margin-top: -0.75rem;
-}
-
 .card-transliteration {
+  margin-top: -0.25rem;
   color: var(--secondary);
   font-size: 1.25rem;
   font-style: italic;
 }
 
 .listen-button {
-  margin-left: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 2.75rem;
+  padding: 0 1.1rem 0 0.9rem;
+  border: 0;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-size: 0.9375rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.listen-button svg {
+  width: 1.25rem;
+  height: 1.25rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.75;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.listen-button:active {
+  transform: scale(0.96);
 }
 
 .card-answer {
