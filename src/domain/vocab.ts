@@ -40,3 +40,13 @@ export interface VocabDataset {
   datasetVersion: string
   entries: VocabEntry[]
 }
+
+/**
+ * Ids of entries whose Arabic lemma is shared with another entry (e.g. مَا noun vs particle).
+ * Their card front needs a hint, otherwise the expected answer is ambiguous.
+ */
+export function findHomographIds(entries: VocabEntry[]): Set<string> {
+  const countByLemma = new Map<string, number>()
+  for (const entry of entries) countByLemma.set(entry.lemma, (countByLemma.get(entry.lemma) ?? 0) + 1)
+  return new Set(entries.filter((entry) => (countByLemma.get(entry.lemma) ?? 0) > 1).map((entry) => entry.id))
+}
