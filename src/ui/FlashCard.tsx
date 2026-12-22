@@ -1,16 +1,20 @@
+import { useState } from 'react'
 import type { TranslationLanguage, VocabEntry } from '../domain/vocab'
 import { categoryLabel, formatInteger, natureLabel } from './format'
+import { isSpeechSupported, speakArabic } from './speech'
 import { homographIds } from './vocabulary'
 
 interface FlashCardProps {
   entry: VocabEntry
   language: TranslationLanguage
+  showTransliteration: boolean
   revealed: boolean
   onReveal: () => void
 }
 
-export function FlashCard({ entry, language, revealed, onReveal }: FlashCardProps) {
+export function FlashCard({ entry, language, showTransliteration, revealed, onReveal }: FlashCardProps) {
   const translation = entry.translations[language]
+  const [noVoice, setNoVoice] = useState(false)
   const showFullSenses = translation.full !== translation.flashcard
 
   return (
@@ -27,10 +31,32 @@ export function FlashCard({ entry, language, revealed, onReveal }: FlashCardProp
           {entry.lemma}
         </span>
         {homographIds.has(entry.id) && <span className="card-hint">{categoryLabel(entry.category)}</span>}
+        {!revealed && <span className="card-tap">Touchez la carte pour voir le sens</span>}
       </button>
 
       {revealed && (
         <div className="card-back">
+          <div className="card-pronunciation">
+            {showTransliteration && (
+              <span className="card-transliteration" lang="ar-Latn">
+                {entry.transliteration}
+              </span>
+            )}
+            {isSpeechSupported() && (
+              <button
+                type="button"
+                className="icon-button listen-button"
+                onClick={() => setNoVoice(!speakArabic(entry.lemma))}
+                aria-label="Écouter le mot"
+                aria-keyshortcuts="L"
+              >
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5zM15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11" />
+                </svg>
+              </button>
+            )}
+          </div>
+          {noVoice && <p className="card-caution">Aucune voix arabe n’est installée sur cet appareil.</p>}
           <p className="card-answer">{translation.flashcard}</p>
           {showFullSenses && <p className="card-senses">{translation.full}</p>}
 

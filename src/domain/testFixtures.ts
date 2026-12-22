@@ -9,6 +9,7 @@ export function makeEntry(rank: number, overrides: Partial<VocabEntry> = {}): Vo
     id: `wn_test${rank}`,
     rank,
     lemma: `كَلِمَة${rank}`,
+    transliteration: `kalimah${rank}`,
     category: 'noun',
     root: null,
     verbForm: null,

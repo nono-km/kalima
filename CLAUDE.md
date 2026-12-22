@@ -22,6 +22,8 @@ for stack, commands and decision log.
 
 - `data/raw/` is read-only: never modify, regenerate or "fix" translations.
 - Never generate or rewrite translations with an LLM.
+- Transliteration is the one generated field (rules in `scripts/vocab/transliterate.ts`);
+  show it on the card back only, never on the front by default.
 - Preserve `lemma_id`, Arabic diacritics, UTF-8, metadata and provenance.
 - Transformations go through `npm run build:vocab` (`scripts/vocab/transform.ts`);
   `src/data/vocab.json` is generated — never edit it by hand.

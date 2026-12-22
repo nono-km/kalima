@@ -2,6 +2,7 @@
 // Pure functions: no file access, so they can be unit-tested.
 
 import type { LemmaCategory, VocabDataset, VocabEntry } from '../../src/domain/vocab.ts'
+import { transliterate } from './transliterate.ts'
 
 /** Shape of data/raw/quran_vocab_v*.json (only the fields we rely on are typed). */
 export interface RawDataset {
@@ -105,6 +106,7 @@ export function toVocabEntry(raw: RawEntry): VocabEntry {
     id: raw.lemma_id,
     rank: raw.rank,
     lemma: raw.lemma_ar,
+    transliteration: transliterate(raw.lemma_ar),
     category,
     root: emptyToNull(raw.root_ar),
     verbForm: emptyToNull(raw.verb_form),

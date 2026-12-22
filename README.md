@@ -13,13 +13,24 @@ flashcards and spaced repetition (FSRS).
   *À revoir / Difficile / Correct / Facile* (keys 1–4). Each button shows when
   the card will come back.
 - **Card** — front: vocalised lemma only (plus a category hint for homographs
-  such as مَا). Back: main translation, other senses, root, nature, frequency,
+  such as مَا). Back: pronunciation (Latin transliteration, can be hidden) with
+  a listen button, main translation, other senses, root, nature, frequency,
   optional linguistic note.
 - **Progress** — acquired / learning / not started vs the goal, due today,
   theoretical lexical coverage, activity over 30 days.
 - **Settings** — goal (100 / 250 / 500 / 556 words), new words per day,
   translation language (FR/EN), backup export/import, reset.
-- Installable on a phone home screen (web app manifest), light and dark themes.
+- Installable on a phone home screen (web app manifest).
+
+## Design
+
+Night theme inherited from the V1 (Expo) app, simplified for the web:
+near-black background, warm ivory text and a single amber "light" reserved for
+actions, key numbers and the current tab. The vocalised Arabic word is the
+hero (Amiri Quran, very large). Buttons are *keys*: a face resting
+on a darker ledge that sinks when pressed. Numbers and titles use Space
+Grotesk; body text uses the system font. Sessions are full screen with a
+progress bar. Tokens live at the top of `src/index.css`.
 
 ## Goals
 
@@ -40,7 +51,7 @@ never a percentage of actual understanding of the Qur'an.
 | Tests          | Vitest                     | Vite-native test runner (pytest equivalent)                |
 | Lint           | oxlint                     | Shipped by the Vite template, fast, zero config            |
 | SRS            | `ts-fsrs` (FSRS-7)         | Reference FSRS implementation, maintained                  |
-| Arabic font    | Amiri (`@fontsource/amiri`) | Classic Naskh, good vowel placement, self-hosted          |
+| Fonts          | Amiri Quran, Space Grotesk (`@fontsource/*`) | Quranic Naskh for Arabic, display face for numbers; self-hosted |
 | Storage        | Browser `localStorage` (MVP) → Supabase (later) | No server needed for the MVP           |
 
 The app is a **static single-page application**: `npm run build` produces plain
@@ -102,6 +113,18 @@ src/
   Quranic Arabic Corpus).
 - Translations were written and reviewed with AI assistance and cross-checked
   against sources, without validation by a specialist.
+
+### Pronunciation
+
+- **Transliteration** (`transliteration` field) is *generated*, not taken from
+  the dataset: `scripts/vocab/transliterate.ts`, a rule-based converter ported
+  from the V1 project, where it matched QUL word transliterations on 99.2 % of
+  words. One V2 rule was added: an unmarked initial alif before lam is read as
+  the article ("alladhī"). Shown on the card back only, so the front stays a
+  reading exercise; Settings → *Prononciation* hides it.
+- **Audio** uses the device's speech synthesis (Web Speech API, Arabic voice,
+  rate 0.8): free, offline, no dependency, but robotic and sometimes imprecise
+  on one-letter particles. Key `L` plays it during a session.
 
 ### Data pipeline
 
@@ -183,5 +206,8 @@ kept for statistics, future sync and FSRS parameter optimisation).
 | 2026-12-23 | "Acquired" = stability ≥ 21 days; study day starts at 04:00.            |
 | 2026-12-23 | No review limit per day; only new cards are limited.                    |
 | 2026-12-23 | Single localStorage key behind an `AppDataRepository` interface.        |
-| 2026-12-23 | Amiri self-hosted via npm; no router (3 tabs held in React state).      |
+| 2026-12-23 | No router (3 tabs held in React state).                                 |
+| 2026-12-23 | Visual identity aligned on V1: night theme, amber light, keys, Amiri Quran + Space Grotesk; dark only. |
 | 2026-12-23 | Homographs get a category hint on the card front.                       |
+| 2026-12-23 | Rule-based transliteration (V1 port), card back only, can be hidden.     |
+| 2026-12-23 | Audio via Web Speech API, no external audio source.                     |

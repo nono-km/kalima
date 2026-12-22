@@ -112,16 +112,40 @@ export function SettingsScreen({ data, onChange, onReplaceData }: SettingsScreen
       </fieldset>
 
       <fieldset className="field">
+        <legend>Prononciation</legend>
+        <p className="field-help">
+          Translittération affichée au verso, sous le mot arabe, après avoir essayé de le lire. Générée automatiquement à
+          partir des voyelles : c’est une aide, pas une référence.
+        </p>
+        <div className="choices">
+          {[
+            { value: true, label: 'Afficher' },
+            { value: false, label: 'Masquer' },
+          ].map(({ value, label }) => (
+            <label key={label} className="choice">
+              <input
+                type="radio"
+                name="showTransliteration"
+                checked={settings.showTransliteration === value}
+                onChange={() => onChange({ showTransliteration: value })}
+              />
+              <span>{label}</span>
+            </label>
+          ))}
+        </div>
+      </fieldset>
+
+      <fieldset className="field">
         <legend>Sauvegarde</legend>
         <p className="field-help">
           Votre progression est enregistrée dans ce navigateur uniquement. Exportez-la régulièrement, surtout sur iPhone,
           où Safari peut effacer les données d’un site non utilisé pendant plusieurs jours.
         </p>
         <div className="actions">
-          <button type="button" className="button-secondary" onClick={exportBackup}>
+          <button type="button" className="key key-secondary" onClick={exportBackup}>
             Exporter la progression
           </button>
-          <button type="button" className="button-secondary" onClick={() => fileInput.current?.click()}>
+          <button type="button" className="key key-secondary" onClick={() => fileInput.current?.click()}>
             Importer une sauvegarde
           </button>
           <input ref={fileInput} type="file" accept="application/json,.json" hidden onChange={importBackup} />
@@ -135,7 +159,7 @@ export function SettingsScreen({ data, onChange, onReplaceData }: SettingsScreen
 
       <fieldset className="field">
         <legend>Réinitialiser</legend>
-        <button type="button" className="button-danger" onClick={resetProgress}>
+        <button type="button" className="key key-danger" onClick={resetProgress}>
           Effacer la progression
         </button>
       </fieldset>

@@ -6,12 +6,15 @@ export interface Settings {
   /** Maximum number of new cards introduced per study day. */
   newCardsPerDay: number
   translationLanguage: TranslationLanguage
+  /** Show the Latin pronunciation on the card back. */
+  showTransliteration: boolean
 }
 
 export const DEFAULT_SETTINGS: Settings = {
   goal: 100,
   newCardsPerDay: 10,
   translationLanguage: 'fr',
+  showTransliteration: true,
 }
 
 export const GOAL_PRESETS = [100, 250, 500] as const

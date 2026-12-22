@@ -62,6 +62,7 @@ describe('toVocabEntry', () => {
     expect(entry).toMatchObject({
       id: 'wv_00000001',
       lemma: 'قَالَ',
+      transliteration: 'qāla',
       root: null,
       verbForm: 'Form I',
       partOfSpeech: null, // verbs: raw field holds tense codes, not a label

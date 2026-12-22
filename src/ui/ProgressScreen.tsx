@@ -18,9 +18,10 @@ export function ProgressScreen({ studyState }: { studyState: StudyState }) {
 
   return (
     <section className="progress">
-      <h2 className="progress-title">
-        {formatInteger(summary.acquired)} <span>mots acquis sur un objectif de {formatInteger(summary.goal)}</span>
-      </h2>
+      <header className="progress-hero">
+        <h2 className="hero-number">{formatInteger(summary.acquired)}</h2>
+        <p className="hero-label">mots acquis sur un objectif de {formatInteger(summary.goal)}</p>
+      </header>
 
       <div className="goal-bar" role="img" aria-label={`${acquiredInGoal} acquis, ${learningInGoal} en cours, ${summary.notStarted} à découvrir`}>
         <span className="goal-bar-acquired" style={{ width: share(acquiredInGoal) }} />
@@ -32,7 +33,7 @@ export function ProgressScreen({ studyState }: { studyState: StudyState }) {
         <li className="legend-unseen">{formatInteger(summary.notStarted)} à découvrir</li>
       </ul>
 
-      <dl className="stats">
+      <dl className="stats panel">
         <div>
           <dt>À réviser aujourd’hui</dt>
           <dd>{formatInteger(summary.dueToday)}</dd>
@@ -47,7 +48,7 @@ export function ProgressScreen({ studyState }: { studyState: StudyState }) {
         </div>
       </dl>
 
-      <section className="coverage">
+      <section className="coverage panel">
         <h3>Couverture lexicale théorique</h3>
         <p className="coverage-value">{formatPercent(summary.acquiredCoveragePct)}</p>
         <p className="coverage-explain">
@@ -57,7 +58,7 @@ export function ProgressScreen({ studyState }: { studyState: StudyState }) {
         </p>
       </section>
 
-      <section className="activity">
+      <section className="activity panel">
         <h3>Activité des {ACTIVITY_DAYS} derniers jours</h3>
         <div className="activity-chart" role="img" aria-label={`${totalReviews} réponses sur ${ACTIVITY_DAYS} jours`}>
           {activity.map((day) => (
