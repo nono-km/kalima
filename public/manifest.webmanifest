@@ -1,0 +1,12 @@
+{
+  "name": "Quran Vocab",
+  "short_name": "Quran Vocab",
+  "description": "Apprendre le vocabulaire du Coran par répétition espacée.",
+  "lang": "fr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f1f2ee",
+  "theme_color": "#f1f2ee",
+  "icons": [{ "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }]
+}

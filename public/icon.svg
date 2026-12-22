@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" rx="96" fill="#f1f2ee"/>
+  <rect x="64" y="64" width="384" height="384" rx="12" fill="none" stroke="#a8853a" stroke-width="10"/>
+  <rect x="84" y="84" width="344" height="344" rx="6" fill="none" stroke="#a8853a" stroke-width="5"/>
+  <text x="256" y="330" text-anchor="middle" font-family="Amiri, 'Geeza Pro', serif" font-size="230" fill="#1e2522">ع</text>
+</svg>
