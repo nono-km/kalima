@@ -37,6 +37,7 @@ for stack, commands and decision log.
 - `src/storage/`: `AppDataRepository` interface; localStorage now, Supabase later.
   Stored JSON has `schemaVersion` — bump it and migrate if the shape changes.
 - `src/ui/`: React screens; no business rules there (put them in domain + tests).
+- Only the daily "Apprendre" session records FSRS answers; practice and games never do.
 - Static SPA, no backend, no router.
 - Visual check: Playwright screenshots (installed outside the repo, not a dependency).
 

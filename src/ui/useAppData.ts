@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
-import type { StudyState } from '../domain/queue'
+import { addLearnMoreBatch, type StudyState } from '../domain/queue'
 import type { Settings } from '../domain/settings'
 import { reviewCard, type ReviewRating } from '../domain/srs'
 import type { AppData, AppDataRepository } from '../storage/appData'
@@ -28,7 +28,15 @@ export function useAppData(repository: AppDataRepository) {
     setData((current) => ({ ...current, settings: { ...current.settings, ...changes } }))
   }, [])
 
+  /** Allows one more batch of new words today. */
+  const learnMore = useCallback(() => {
+    setData((current) => ({
+      ...current,
+      extraNewCards: addLearnMoreBatch({ entries: dataset.entries, ...current }, new Date()),
+    }))
+  }, [])
+
   const studyState: StudyState = useMemo(() => ({ entries: dataset.entries, ...data }), [data])
 
-  return { data, studyState, lastAnswerAt, answer, updateSettings, replaceData: setData }
+  return { data, studyState, lastAnswerAt, answer, learnMore, updateSettings, replaceData: setData }
 }

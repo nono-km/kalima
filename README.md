@@ -8,10 +8,21 @@ flashcards and spaced repetition (FSRS).
 
 ## Features
 
-- **Review** — daily session: due reviews first, then new words in frequency
-  order (limited per day). Tap the card (or press Space) to reveal; rate with
-  *À revoir / Difficile / Correct / Facile* (keys 1–4). Each button shows when
-  the card will come back.
+- **Apprendre** — daily session: due reviews first, then new words in frequency
+  order (limited per day). A new word is first *discovered* (card shown open,
+  *Je retiens*), then quizzed two steps later with a 4-choice question whose
+  result is its first FSRS rating (right = *Correct*, wrong = *À revoir*).
+  Reviews are self-rated flashcards: tap the card (or press Space) to reveal,
+  rate with *À revoir / Difficile / Correct / Facile* (keys 1–4); each button
+  shows when the card will come back. When the day is done: a matching game on
+  today's new words, and *Apprendre 5 mots de plus* to go beyond the daily
+  limit (or raise the goal once all its words are discovered).
+- **S'entraîner** — free practice, as often as wanted, on a chosen set (words in
+  progress, difficult, today's, all studied) with flashcards, multiple choice,
+  listening or matching. **Never changes the FSRS schedule.**
+- **Lexique** — all 556 words with their status; search in Arabic (vowels
+  ignored, also matches the root), French/English or transliteration (accents
+  ignored); a sheet per word.
 - **Card** — front: vocalised lemma only (plus a category hint for homographs
   such as مَا) and a *Listen* button (available on both sides). Back: Latin
   transliteration (can be hidden), main translation, other senses, root,
@@ -35,7 +46,7 @@ progress bar. Tokens live at the top of `src/index.css`.
 ## Goals
 
 - Learn Qur'anic vocabulary in decreasing frequency order.
-- Arabic → French (default) or English flashcards, no transliteration.
+- Arabic → French (default) or English flashcards, no transliteration on the front.
 - Real spaced repetition with [FSRS](https://github.com/open-spaced-repetition).
 - Mobile-first, minimal, focused UI.
 
@@ -88,7 +99,11 @@ src/
     vocab.ts       vocabulary types
     srs.ts         wrapper around ts-fsrs (the only file importing it)
     studyDay.ts    study day boundaries (day starts at 04:00)
-    queue.ts       which card comes next
+    queue.ts       due cards, daily new-card limit, "learn more" batches
+    learnSession.ts steps of the daily session (discover → quiz → review)
+    choices.ts     multiple-choice distractors and matching sets
+    practice.ts    free practice word sets (no effect on FSRS)
+    lexicon.ts     word status and accent-insensitive search
     progress.ts    dashboard indicators
     settings.ts    user settings and defaults
   storage/       persistence: AppData model, JSON validation, localStorage
@@ -170,6 +185,16 @@ come first (most overdue first), then new cards by rank within the goal, up to
 the daily limit; when nothing else is left, learning cards due within 20 minutes
 are shown early. Lowering the goal never hides cards already studied.
 
+**Only the daily session feeds FSRS.** FSRS estimates memory from answers given
+at the scheduled time; extra answers out of schedule, or easier multiple-choice
+answers, would bias it. So free practice and the matching games are not
+recorded. The one multiple-choice question that counts is a new word's first
+quiz, a few minutes after discovering it.
+
+**Learn more**: *Apprendre 5 mots de plus* raises today's new-word limit by 5
+(`extraNewCards`, stored per study day). A word discovered but not yet quizzed
+is not saved: leaving the session before its quiz returns it to the unseen words.
+
 ## User data
 
 Everything is stored in the browser (`localStorage`, key `quran-vocab:data`):
@@ -207,8 +232,12 @@ kept for statistics, future sync and FSRS parameter optimisation).
 | 2026-12-23 | "Acquired" = stability ≥ 21 days; study day starts at 04:00.            |
 | 2026-12-23 | No review limit per day; only new cards are limited.                    |
 | 2026-12-23 | Single localStorage key behind an `AppDataRepository` interface.        |
-| 2026-12-23 | No router (3 tabs held in React state).                                 |
+| 2026-12-23 | No router (tabs held in React state).                                   |
 | 2026-12-23 | Visual identity aligned on V1: night theme, amber light, keys, Amiri Quran + Space Grotesk; dark only. |
 | 2026-12-23 | Homographs get a category hint on the card front.                       |
 | 2026-12-23 | Rule-based transliteration (V1 port), card back only, can be hidden.     |
 | 2026-12-23 | Audio via Web Speech API, no external audio source.                     |
+| 2026-12-23 | Five tabs: Apprendre, S'entraîner, Lexique, Progrès, Réglages (still no router). |
+| 2026-12-23 | New word = discovery then 4-choice quiz (first FSRS rating); reviews stay self-rated flashcards. |
+| 2026-12-23 | Free practice and matching never change the FSRS schedule.              |
+| 2026-12-23 | "Learn more" in batches of 5 new words, for the current study day only. |

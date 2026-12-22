@@ -1,7 +1,6 @@
-import { useState } from 'react'
 import type { TranslationLanguage, VocabEntry } from '../domain/vocab'
 import { categoryLabel, formatInteger, natureLabel } from './format'
-import { isSpeechSupported, speakArabic } from './speech'
+import { ListenButton } from './ListenButton'
 import { homographIds } from './vocabulary'
 
 interface FlashCardProps {
@@ -9,12 +8,13 @@ interface FlashCardProps {
   language: TranslationLanguage
   showTransliteration: boolean
   revealed: boolean
+  /** Small label above the word, e.g. "Nouveau mot". */
+  badge?: string
   onReveal: () => void
 }
 
-export function FlashCard({ entry, language, showTransliteration, revealed, onReveal }: FlashCardProps) {
+export function FlashCard({ entry, language, showTransliteration, revealed, onReveal, badge }: FlashCardProps) {
   const translation = entry.translations[language]
-  const [noVoice, setNoVoice] = useState(false)
   const showFullSenses = translation.full !== translation.flashcard
 
   return (
@@ -22,6 +22,7 @@ export function FlashCard({ entry, language, showTransliteration, revealed, onRe
     // users have the explicit "Afficher la réponse" button and the Space key.
     <article className={revealed ? 'card' : 'card card-hidden'} aria-live="polite" onClick={revealed ? undefined : onReveal}>
       <div className="card-front">
+        {badge && <span className="card-badge">{badge}</span>}
         <span className="card-lemma" lang="ar" dir="rtl">
           {entry.lemma}
         </span>
@@ -31,23 +32,7 @@ export function FlashCard({ entry, language, showTransliteration, revealed, onRe
             {entry.transliteration}
           </span>
         )}
-        {isSpeechSupported() && (
-          <button
-            type="button"
-            className="listen-button"
-            onClick={(event) => {
-              event.stopPropagation() // listening must not reveal the answer
-              setNoVoice(!speakArabic(entry.lemma))
-            }}
-            aria-keyshortcuts="L"
-          >
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-              <path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5zM15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11" />
-            </svg>
-            Écouter
-          </button>
-        )}
-        {noVoice && <p className="card-caution">Aucune voix arabe n’est installée sur cet appareil.</p>}
+        <ListenButton text={entry.lemma} />
         {!revealed && <span className="card-tap">Touchez la carte pour voir le sens</span>}
       </div>
 
