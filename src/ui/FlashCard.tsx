@@ -20,7 +20,8 @@ export function FlashCard({ entry, language, revealed, onReveal }: FlashCardProp
         className="card-front"
         onClick={onReveal}
         disabled={revealed}
-        aria-label={revealed ? undefined : 'Afficher la réponse'}
+        // Tapping the card is a shortcut; keyboard and screen-reader users get the explicit button below.
+        tabIndex={-1}
       >
         <span className="card-lemma" lang="ar" dir="rtl">
           {entry.lemma}
