@@ -46,7 +46,7 @@ export function MatchingGame({ entries, onFinish }: MatchingGameProps) {
   }
 
   return (
-    <div className="game">
+    <div className="game game-matching">
       <p className="game-prompt">
         {done ? t.games.matchDone(mistakes) : t.games.matchPrompt}
       </p>

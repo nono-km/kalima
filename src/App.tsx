@@ -54,7 +54,8 @@ function App() {
     <I18nContext value={i18n}>
       {/* While a session is shown, CSS hides the tab bar (.app:has(.session)). */}
       <div className="app">
-        <main className="screen">
+        {/* One scroll area per tab (key): a tab always opens at its top. */}
+        <main className="screen" key={tab}>
           {tab === 'learn' && (
             <LearnScreen
               studyState={studyState}

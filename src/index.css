@@ -38,9 +38,13 @@
   /* No double-tap zoom, no rubber-band scrolling of the whole page. */
   touch-action: manipulation;
   overscroll-behavior: none;
-  /* Content starts below the status bar plus the blur iOS draws under it. */
-  --top-space: calc(env(safe-area-inset-top) + 2.25rem);
-  --bottom-space: calc(env(safe-area-inset-bottom) + 0.75rem);
+  /* Areas covered by the status bar and the home indicator (0 in a browser tab). */
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --top-space: calc(var(--safe-top) + 1.25rem);
+  --bottom-space: calc(var(--safe-bottom) + 0.75rem);
+  /* Content fades out over this height at the top and bottom of the scroll area. */
+  --fade: 1rem;
 }
 
 *,
@@ -76,41 +80,45 @@ button {
 
 /* App shell ------------------------------------------------------------ */
 
-/* Like a native app: the page itself never scrolls, only the screen area does,
-   so its scroll indicator stops above the tab bar. */
+/* Like a native app: pinned to the four screen edges (100dvh is too short in an
+   iOS home-screen app), the page never scrolls, only the screen area does. */
 .app {
+  position: fixed;
+  inset: 0;
   display: grid;
   grid-template-rows: minmax(0, 1fr) auto;
-  height: 100dvh;
   max-width: 32rem;
   margin: 0 auto;
-  overflow: hidden;
 }
 
-/* Solid band behind the status bar: content scrolls under it cleanly. */
-.app::before {
-  content: '';
-  position: fixed;
-  inset: 0 0 auto;
-  z-index: 3;
-  height: env(safe-area-inset-top);
-  background: var(--background);
-}
-
+/* The only scroller. Its own padding stays 0 at top and bottom: Safari and Chrome
+   then agree on where sticky elements stop. The mask hides content under the status
+   bar and fades it at both ends, instead of cutting it with a hard line. */
 .screen {
   overflow-y: auto;
   overscroll-behavior: contain;
-  padding: 0 var(--gutter) 2rem;
+  padding: 0 var(--gutter);
+  mask-image: linear-gradient(
+    to bottom,
+    transparent var(--safe-top),
+    #000 calc(var(--safe-top) + var(--fade)),
+    #000 calc(100% - var(--fade)),
+    transparent
+  );
 }
 
-/* The top space belongs to each screen, not to the scroller: a sticky header
-   (Lexique) can then stick at the very top. */
 .screen > * {
-  padding-top: max(var(--gutter), var(--top-space));
+  padding-top: var(--top-space);
+  padding-bottom: 2rem;
 }
 
+/* These hold the top or bottom space themselves (sticky header, sticky footer). */
 .screen > .lexicon {
   padding-top: 0;
+}
+
+.screen > .practice {
+  padding-bottom: 0;
 }
 
 /* While a session or game is shown: no tab bar, exactly one screen, nothing to scroll. */
@@ -122,35 +130,40 @@ button {
   display: flex;
   flex-direction: column;
   overflow: hidden;
-  padding-bottom: max(1rem, var(--bottom-space));
 }
 
 .screen > .session {
   flex: 1;
   min-height: 0;
+  padding-bottom: max(1rem, var(--bottom-space));
 }
 
-/* Floating, rounded tab bar that never touches the screen edges. */
+/* Floating capsule, aligned with the content width. */
 .tabs {
   display: grid;
-  grid-template-columns: repeat(5, 1fr);
-  margin: 0 0.75rem max(0.5rem, env(safe-area-inset-bottom));
-  padding: 0.25rem;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  margin: 0 var(--gutter) max(0.75rem, calc(var(--safe-bottom) - 0.75rem));
+  padding: 0.3rem;
   border: 1px solid var(--separator);
-  border-radius: 1.75rem;
+  border-radius: 999px;
   background: var(--surface);
 }
 
 .tab {
   display: grid;
+  place-content: center;
   justify-items: center;
-  gap: 0.15rem;
+  gap: 0.1rem;
+  min-width: 0;
   min-height: var(--tap);
+  padding: 0.3rem 0;
   border: 0;
+  border-radius: 999px;
   background: none;
   color: var(--tertiary);
-  font-size: 0.6875rem;
+  font-size: 0.625rem;
   font-weight: 500;
+  line-height: 1.2;
   white-space: nowrap;
   cursor: pointer;
 }
@@ -167,6 +180,7 @@ button {
 }
 
 .tab[aria-current='page'] {
+  background: var(--track);
   color: var(--accent);
 }
 
@@ -254,15 +268,22 @@ button {
 
 /* Today ---------------------------------------------------------------- */
 
+/* Fills the screen: the text centred in the space above, the actions at the bottom,
+   within thumb reach. */
 .today {
-  display: grid;
-  align-content: center;
+  display: flex;
+  flex-direction: column;
   gap: 0.75rem;
-  min-height: 72dvh;
+  min-height: 100%;
 }
 
-.today .key {
-  margin-top: 1.5rem;
+.today > :first-child,
+.today > .today-actions {
+  margin-top: auto;
+}
+
+.today > .today-actions {
+  padding-top: 1.5rem;
 }
 
 .today-summary {
@@ -707,10 +728,17 @@ button {
   color: var(--tertiary);
 }
 
+/* Options fill the panel width: two per row, or all on one row for short values. */
 .choices {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(7rem, 1fr));
   gap: 0.5rem;
+}
+
+.choices-row {
+  grid-template-columns: none;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
 }
 
 .choice input {
@@ -720,7 +748,7 @@ button {
 
 .choice span {
   display: grid;
-  min-width: var(--tap);
+  height: 100%;
   min-height: var(--tap);
   place-content: center;
   padding: 0.35rem 0.9rem;
@@ -759,6 +787,14 @@ button {
 }
 
 @media (max-width: 360px) {
+  :root {
+    --gutter: 1rem;
+  }
+
+  .tab {
+    font-size: 0.5625rem;
+  }
+
   .stats {
     grid-template-columns: 1fr 1fr;
   }
@@ -789,11 +825,6 @@ button {
 .today-actions {
   display: grid;
   gap: 0.75rem;
-  margin-top: 1.5rem;
-}
-
-.today-actions .key {
-  margin-top: 0;
 }
 
 .today-note {
@@ -906,26 +937,35 @@ button {
   opacity: 0.55;
 }
 
+/* The grid sits low on the screen, within thumb reach; on a short screen its rows
+   shrink instead of overflowing. Both columns share the same row height. */
+.game-matching {
+  grid-template-rows: auto minmax(0, auto) auto;
+  align-content: end;
+}
+
 .matching {
   display: grid;
   grid-template-columns: 1fr 1fr;
+  grid-template-rows: minmax(0, 1fr);
   gap: 0.625rem;
-  align-content: start;
 }
 
 .matching-column {
   display: grid;
+  grid-auto-rows: minmax(0, 4.75rem);
   gap: 0.625rem;
-  align-content: start;
 }
 
 .matching-column .tile {
-  min-height: 4.25rem;
+  min-height: 0;
+  padding-block: 0.25rem;
   font-size: 0.9375rem;
 }
 
 .matching-column .tile-arabic {
   font-size: 1.75rem;
+  line-height: 1.6;
 }
 
 .listen-big {
@@ -1002,10 +1042,8 @@ button {
   gap: 0.75rem;
   /* Holds the screen's top space itself, so once stuck it also covers the status bar. */
   margin: 0 calc(-1 * var(--gutter));
-  padding: max(var(--gutter), var(--top-space)) var(--gutter) 0.75rem;
-  background: color-mix(in srgb, var(--background) 90%, transparent);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
+  padding: var(--top-space) var(--gutter) 0.75rem;
+  background: var(--background);
 }
 
 .search {
@@ -1016,6 +1054,7 @@ button {
   background: var(--surface);
   color: var(--label);
   font: inherit;
+  font-size: 1rem; /* below 16px, iOS zooms in when the field is focused */
 }
 
 .search::placeholder {
@@ -1140,13 +1179,17 @@ button {
 }
 
 .sheet {
-  width: min(100% - 2rem, 32rem);
-  max-height: calc(100dvh - 2rem);
+  width: min(100% - 2 * var(--gutter), 32rem);
+  max-height: calc(100% - var(--safe-top) - var(--safe-bottom) - 2rem);
   padding: 1rem;
   border: 1px solid var(--separator);
   border-radius: var(--radius-md);
   background: var(--background);
   color: var(--label);
+}
+
+.sheet:focus {
+  outline: none; /* focused on open (see WordSheet) so no button shows a focus ring */
 }
 
 .sheet::backdrop {
@@ -1223,7 +1266,7 @@ button {
   color: var(--danger);
 }
 
-/* Stays visible above the tab bar while the options scroll. */
+/* Stays visible above the tab bar while the options scroll beneath it. */
 .practice-footer {
   position: sticky;
   bottom: 0;
@@ -1231,6 +1274,6 @@ button {
   display: grid;
   gap: 0.75rem;
   margin: 0 calc(-1 * var(--gutter));
-  padding: 0.75rem var(--gutter);
-  background: var(--background);
+  padding: 1.5rem var(--gutter) var(--fade);
+  background: linear-gradient(to bottom, transparent, var(--background) 1.5rem);
 }

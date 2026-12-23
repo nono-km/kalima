@@ -91,12 +91,14 @@ function WordSheet({ entry, studyState, onClose }: { entry: VocabEntry; studySta
   const status: WordStatus = wordStatus(card)
 
   // A native modal dialog: focus trap, Escape to close and backdrop come for free.
+  // Focus goes to the dialog itself rather than its first button, which would show a ring.
   useEffect(() => {
     dialog.current?.showModal()
+    dialog.current?.focus()
   }, [])
 
   return (
-    <dialog ref={dialog} className="sheet" onClose={onClose} aria-label={t.lexicon.sheetLabel(entry.lemma)}>
+    <dialog ref={dialog} className="sheet" tabIndex={-1} onClose={onClose} aria-label={t.lexicon.sheetLabel(entry.lemma)}>
       <div className="sheet-header">
         <span className={`status-pill status-${status}`}>{t.lexicon.status[status]}</span>
         <button type="button" className="icon-button" onClick={() => dialog.current?.close()} aria-label={t.common.close}>

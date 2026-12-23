@@ -54,73 +54,73 @@ export function AccountPanel({ email, status, lastSyncedAt }: AccountPanelProps)
 
   return (
     <div className="field">
-<fieldset className="field-set">
-      <legend>{t.account.title}</legend>
-      {email ? (
-        <>
-          <p className="field-help">{t.account.signedInAs(email)}</p>
-          {statusText && (
-            <p className={status === 'error' ? 'field-message field-error' : 'field-message'} role="status">
-              {statusText}
-            </p>
-          )}
-          <button
-            type="button"
-            className="key key-secondary"
-            onClick={() => {
-              setCodeSentTo(null)
-              void run(() => signOut(client), t.account.status.error)
-            }}
-          >
-            {t.account.signOut}
-          </button>
-          <p className="field-help">{t.account.signOutNote}</p>
-        </>
-      ) : codeSentTo ? (
-        <form className="account-form" onSubmit={confirmCode}>
-          <p className="field-help">{t.account.codeSent(codeSentTo)}</p>
-          <label className="input-label">
-            {t.account.code}
-            <input
-              className="search code-input"
-              inputMode="numeric"
-              autoComplete="one-time-code"
-              pattern="[0-9]{6,10}"
-              maxLength={10}
-              required
-              value={code}
-              onChange={(event) => setCode(event.target.value.replace(/\D/g, ''))}
-            />
-          </label>
-          <button type="submit" className="key key-primary" disabled={busy || code.length < 6}>
-            {t.account.signIn}
-          </button>
-          <button type="button" className="link-button" onClick={() => setCodeSentTo(null)}>
-            {t.account.otherEmail}
-          </button>
-          {error && <p className="field-message field-error">{error}</p>}
-        </form>
-      ) : (
-        <form className="account-form" onSubmit={requestCode}>
-          <p className="field-help">{t.account.intro}</p>
-          <label className="input-label">
-            {t.account.email}
-            <input
-              className="search"
-              type="email"
-              autoComplete="email"
-              required
-              value={address}
-              onChange={(event) => setAddress(event.target.value)}
-            />
-          </label>
-          <button type="submit" className="key key-primary" disabled={busy}>
-            {busy ? t.account.sending : t.account.sendCode}
-          </button>
-          {error && <p className="field-message field-error">{error}</p>}
-        </form>
-      )}
-    </fieldset>
-</div>
+      <fieldset className="field-set">
+        <legend>{t.account.title}</legend>
+        {email ? (
+          <>
+            <p className="field-help">{t.account.signedInAs(email)}</p>
+            {statusText && (
+              <p className={status === 'error' ? 'field-message field-error' : 'field-message'} role="status">
+                {statusText}
+              </p>
+            )}
+            <button
+              type="button"
+              className="key key-secondary"
+              onClick={() => {
+                setCodeSentTo(null)
+                void run(() => signOut(client), t.account.status.error)
+              }}
+            >
+              {t.account.signOut}
+            </button>
+            <p className="field-help">{t.account.signOutNote}</p>
+          </>
+        ) : codeSentTo ? (
+          <form className="account-form" onSubmit={confirmCode}>
+            <p className="field-help">{t.account.codeSent(codeSentTo)}</p>
+            <label className="input-label">
+              {t.account.code}
+              <input
+                className="search code-input"
+                inputMode="numeric"
+                autoComplete="one-time-code"
+                pattern="[0-9]{6,10}"
+                maxLength={10}
+                required
+                value={code}
+                onChange={(event) => setCode(event.target.value.replace(/\D/g, ''))}
+              />
+            </label>
+            <button type="submit" className="key key-primary" disabled={busy || code.length < 6}>
+              {t.account.signIn}
+            </button>
+            <button type="button" className="link-button" onClick={() => setCodeSentTo(null)}>
+              {t.account.otherEmail}
+            </button>
+            {error && <p className="field-message field-error">{error}</p>}
+          </form>
+        ) : (
+          <form className="account-form" onSubmit={requestCode}>
+            <p className="field-help">{t.account.intro}</p>
+            <label className="input-label">
+              {t.account.email}
+              <input
+                className="search"
+                type="email"
+                autoComplete="email"
+                required
+                value={address}
+                onChange={(event) => setAddress(event.target.value)}
+              />
+            </label>
+            <button type="submit" className="key key-primary" disabled={busy}>
+              {busy ? t.account.sending : t.account.sendCode}
+            </button>
+            {error && <p className="field-message field-error">{error}</p>}
+          </form>
+        )}
+      </fieldset>
+    </div>
   )
 }

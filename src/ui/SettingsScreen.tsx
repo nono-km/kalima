@@ -66,115 +66,115 @@ export function SettingsScreen({ data, onChange, onReplaceData, account }: Setti
     <section className="settings">
       {account}
       <div className="field">
-<fieldset className="field-set">
-        <legend>{t.settings.goal}</legend>
-        <p className="field-help">{t.settings.goalHelp}</p>
-        <div className="choices">
-          {goalOptions.map((goal) => (
-            <label key={goal} className="choice">
-              <input type="radio" name="goal" checked={settings.goal === goal} onChange={() => onChange({ goal })} />
-              <span>
-                {t.settings.words(goal)}
-                <small>{t.settings.ofText(coverageOf(goal))}</small>
-              </span>
-            </label>
-          ))}
-        </div>
-      </fieldset>
-</div>
+        <fieldset className="field-set">
+          <legend>{t.settings.goal}</legend>
+          <p className="field-help">{t.settings.goalHelp}</p>
+          <div className="choices">
+            {goalOptions.map((goal) => (
+              <label key={goal} className="choice">
+                <input type="radio" name="goal" checked={settings.goal === goal} onChange={() => onChange({ goal })} />
+                <span>
+                  {t.settings.words(goal)}
+                  <small>{t.settings.ofText(coverageOf(goal))}</small>
+                </span>
+              </label>
+            ))}
+          </div>
+        </fieldset>
+      </div>
 
       <div className="field">
-<fieldset className="field-set">
-        <legend>{t.settings.newPerDay}</legend>
-        <div className="choices">
-          {NEW_CARDS_PER_DAY_PRESETS.map((count) => (
-            <label key={count} className="choice">
-              <input
-                type="radio"
-                name="newCardsPerDay"
-                checked={settings.newCardsPerDay === count}
-                onChange={() => onChange({ newCardsPerDay: count })}
-              />
-              <span>{count}</span>
-            </label>
-          ))}
-        </div>
-        <p className="field-help">{t.settings.newPerDayHelp}</p>
-      </fieldset>
-</div>
+        <fieldset className="field-set">
+          <legend>{t.settings.newPerDay}</legend>
+          <div className="choices choices-row">
+            {NEW_CARDS_PER_DAY_PRESETS.map((count) => (
+              <label key={count} className="choice">
+                <input
+                  type="radio"
+                  name="newCardsPerDay"
+                  checked={settings.newCardsPerDay === count}
+                  onChange={() => onChange({ newCardsPerDay: count })}
+                />
+                <span>{count}</span>
+              </label>
+            ))}
+          </div>
+          <p className="field-help">{t.settings.newPerDayHelp}</p>
+        </fieldset>
+      </div>
 
       <div className="field">
-<fieldset className="field-set">
-        <legend>{t.settings.language}</legend>
-        <p className="field-help">{t.settings.languageHelp}</p>
-        <div className="choices">
-          {LANGUAGES.map(({ value, label }) => (
-            <label key={value} className="choice">
-              <input
-                type="radio"
-                name="language"
-                checked={settings.translationLanguage === value}
-                onChange={() => onChange({ translationLanguage: value })}
-              />
-              <span lang={value}>{label}</span>
-            </label>
-          ))}
-        </div>
-      </fieldset>
-</div>
+        <fieldset className="field-set">
+          <legend>{t.settings.language}</legend>
+          <p className="field-help">{t.settings.languageHelp}</p>
+          <div className="choices">
+            {LANGUAGES.map(({ value, label }) => (
+              <label key={value} className="choice">
+                <input
+                  type="radio"
+                  name="language"
+                  checked={settings.translationLanguage === value}
+                  onChange={() => onChange({ translationLanguage: value })}
+                />
+                <span lang={value}>{label}</span>
+              </label>
+            ))}
+          </div>
+        </fieldset>
+      </div>
 
       <div className="field">
-<fieldset className="field-set">
-        <legend>{t.settings.pronunciation}</legend>
-        <p className="field-help">{t.settings.pronunciationHelp}</p>
-        <div className="choices">
-          {[
-            { value: true, label: t.settings.show },
-            { value: false, label: t.settings.hide },
-          ].map(({ value, label }) => (
-            <label key={label} className="choice">
-              <input
-                type="radio"
-                name="showTransliteration"
-                checked={settings.showTransliteration === value}
-                onChange={() => onChange({ showTransliteration: value })}
-              />
-              <span>{label}</span>
-            </label>
-          ))}
-        </div>
-      </fieldset>
-</div>
+        <fieldset className="field-set">
+          <legend>{t.settings.pronunciation}</legend>
+          <p className="field-help">{t.settings.pronunciationHelp}</p>
+          <div className="choices">
+            {[
+              { value: true, label: t.settings.show },
+              { value: false, label: t.settings.hide },
+            ].map(({ value, label }) => (
+              <label key={label} className="choice">
+                <input
+                  type="radio"
+                  name="showTransliteration"
+                  checked={settings.showTransliteration === value}
+                  onChange={() => onChange({ showTransliteration: value })}
+                />
+                <span>{label}</span>
+              </label>
+            ))}
+          </div>
+        </fieldset>
+      </div>
 
       <div className="field">
-<fieldset className="field-set">
-        <legend>{t.settings.backup}</legend>
-        <p className="field-help">{t.settings.backupHelp}</p>
-        <div className="actions">
-          <button type="button" className="key key-secondary" onClick={exportBackup}>
-            {t.settings.export}
+        <fieldset className="field-set">
+          <legend>{t.settings.backup}</legend>
+          <p className="field-help">{t.settings.backupHelp}</p>
+          <div className="actions">
+            <button type="button" className="key key-secondary" onClick={exportBackup}>
+              {t.settings.export}
+            </button>
+            <button type="button" className="key key-secondary" onClick={() => fileInput.current?.click()}>
+              {t.settings.import}
+            </button>
+            <input ref={fileInput} type="file" accept="application/json,.json" hidden onChange={importBackup} />
+          </div>
+          {message && (
+            <p className="field-message" role="status">
+              {message}
+            </p>
+          )}
+        </fieldset>
+      </div>
+
+      <div className="field">
+        <fieldset className="field-set">
+          <legend>{t.settings.reset}</legend>
+          <button type="button" className="key key-danger" onClick={resetProgress}>
+            {t.settings.resetButton}
           </button>
-          <button type="button" className="key key-secondary" onClick={() => fileInput.current?.click()}>
-            {t.settings.import}
-          </button>
-          <input ref={fileInput} type="file" accept="application/json,.json" hidden onChange={importBackup} />
-        </div>
-        {message && (
-          <p className="field-message" role="status">
-            {message}
-          </p>
-        )}
-      </fieldset>
-</div>
-
-      <div className="field">
-<fieldset className="field-set">
-        <legend>{t.settings.reset}</legend>
-        <button type="button" className="key key-danger" onClick={resetProgress}>
-          {t.settings.resetButton}
-        </button>
-      </fieldset>
-</div>
+        </fieldset>
+      </div>
 
       <p className="about">{t.settings.about(total, dataset.datasetVersion)}</p>
     </section>

@@ -101,9 +101,11 @@ export function LearnScreen(props: LearnScreenProps) {
         <>
           <p className="hero-number">{format.integer(dueCount + newCount)}</p>
           <p className="today-summary">{t.learn.todaySummary(dueCount, newCount)}</p>
-          <button type="button" className="key key-primary" onClick={startSession}>
-            {t.learn.start}
-          </button>
+          <div className="today-actions">
+            <button type="button" className="key key-primary" onClick={startSession}>
+              {t.learn.start}
+            </button>
+          </div>
         </>
       ) : (
         <>

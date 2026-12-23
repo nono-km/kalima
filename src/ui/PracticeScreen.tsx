@@ -131,41 +131,41 @@ export function PracticeScreen({ studyState, inRound, onRoundChange }: PracticeS
       </p>
 
       <div className="field">
-<fieldset className="field-set">
-        <legend>{t.practice.whichWords}</legend>
-        <div className="option-grid">
-          {PRACTICE_SETS.map((value) => {
-            const count = practiceEntries(studyState, value, now).length
-            return (
-              <label key={value} className="choice choice-wide">
-                <input type="radio" name="practice-set" checked={set === value} onChange={() => setSet(value)} />
-                <span>
-                  {t.practice.sets[value].title}
-                  <small>{t.practice.sets[value].help(count)}</small>
-                </span>
-              </label>
-            )
-          })}
-        </div>
-      </fieldset>
-</div>
+        <fieldset className="field-set">
+          <legend>{t.practice.whichWords}</legend>
+          <div className="option-grid">
+            {PRACTICE_SETS.map((value) => {
+              const count = practiceEntries(studyState, value, now).length
+              return (
+                <label key={value} className="choice choice-wide">
+                  <input type="radio" name="practice-set" checked={set === value} onChange={() => setSet(value)} />
+                  <span>
+                    {t.practice.sets[value].title}
+                    <small>{t.practice.sets[value].help(count)}</small>
+                  </span>
+                </label>
+              )
+            })}
+          </div>
+        </fieldset>
+      </div>
 
       <div className="field">
-<fieldset className="field-set">
-        <legend>{t.practice.whichExercise}</legend>
-        <div className="option-grid">
-          {available.map((value) => (
-            <label key={value} className="choice choice-wide">
-              <input type="radio" name="practice-mode" checked={mode === value} onChange={() => setMode(value)} />
-              <span>
-                {t.practice.modes[value].title}
-                <small>{t.practice.modes[value].help}</small>
-              </span>
-            </label>
-          ))}
-        </div>
-      </fieldset>
-</div>
+        <fieldset className="field-set">
+          <legend>{t.practice.whichExercise}</legend>
+          <div className="option-grid">
+            {available.map((value) => (
+              <label key={value} className="choice choice-wide">
+                <input type="radio" name="practice-mode" checked={mode === value} onChange={() => setMode(value)} />
+                <span>
+                  {t.practice.modes[value].title}
+                  <small>{t.practice.modes[value].help}</small>
+                </span>
+              </label>
+            ))}
+          </div>
+        </fieldset>
+      </div>
 
       <div className="practice-footer">
         {!enough && (
