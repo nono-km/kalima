@@ -1,4 +1,4 @@
-import { useDeferredValue, useEffect, useRef, useState } from 'react'
+import { useDeferredValue, useEffect, useRef, useState, type MouseEvent } from 'react'
 import { matchesQuery, wordStatus, type WordStatus } from '../domain/lexicon'
 import type { StudyState } from '../domain/queue'
 import type { VocabEntry } from '../domain/vocab'
@@ -97,8 +97,24 @@ function WordSheet({ entry, studyState, onClose }: { entry: VocabEntry; studySta
     dialog.current?.focus()
   }, [])
 
+  // A tap on the dimmed backdrop reaches the dialog itself, outside its own box.
+  const closeOnBackdrop = (event: MouseEvent<HTMLDialogElement>) => {
+    if (event.target !== event.currentTarget) return
+    const box = event.currentTarget.getBoundingClientRect()
+    const inside =
+      event.clientX >= box.left && event.clientX <= box.right && event.clientY >= box.top && event.clientY <= box.bottom
+    if (!inside) event.currentTarget.close()
+  }
+
   return (
-    <dialog ref={dialog} className="sheet" tabIndex={-1} onClose={onClose} aria-label={t.lexicon.sheetLabel(entry.lemma)}>
+    <dialog
+      ref={dialog}
+      className="sheet"
+      tabIndex={-1}
+      onClose={onClose}
+      onClick={closeOnBackdrop}
+      aria-label={t.lexicon.sheetLabel(entry.lemma)}
+    >
       <div className="sheet-header">
         <span className={`status-pill status-${status}`}>{t.lexicon.status[status]}</span>
         <button type="button" className="icon-button" onClick={() => dialog.current?.close()} aria-label={t.common.close}>

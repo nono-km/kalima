@@ -59,6 +59,17 @@ body {
   line-height: 1.5;
 }
 
+/* Home-screen web app on iOS: until the document is as tall as the screen, the
+   viewport stops one status-bar height short of the bottom (812 pt on an 874 pt
+   screen) and the fixed .app with it, leaving the tab bar floating too high. A body
+   of 100lvh makes WebKit use the whole screen. Not in a browser tab, where 100lvh
+   exceeds the visible area while the toolbar shows and the page would scroll. */
+@media (display-mode: standalone) {
+  body {
+    min-height: 100lvh;
+  }
+}
+
 button {
   font: inherit;
   color: inherit;
@@ -607,7 +618,7 @@ button {
 
 .stats {
   display: grid;
-  grid-template-columns: repeat(5, 1fr);
+  grid-template-columns: repeat(3, 1fr);
   gap: 1rem;
   margin: 0;
 }
@@ -795,9 +806,6 @@ button {
     font-size: 0.5625rem;
   }
 
-  .stats {
-    grid-template-columns: 1fr 1fr;
-  }
 }
 
 /* Shared ---------------------------------------------------------------- */
