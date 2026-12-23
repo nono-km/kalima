@@ -9,8 +9,8 @@ flashcards and spaced repetition (FSRS).
 ## Features
 
 - **Apprendre** — daily session: due reviews first, then new words in frequency
-  order (limited per day). A new word is first *discovered* (card shown open,
-  *Je retiens*), then quizzed two steps later with a 4-choice question whose
+  order (limited per day). A new word is first *discovered* on a flashcard
+  (front: Arabic + Listen; back: everything else; then *Je retiens*), then quizzed two steps later with a 4-choice question whose
   result is its first FSRS rating (right = *Correct*, wrong = *À revoir*).
   Reviews are self-rated flashcards: tap the card (or press Space) to reveal,
   rate with *À revoir / Difficile / Correct / Facile* (keys 1–4); each button
@@ -30,7 +30,8 @@ flashcards and spaced repetition (FSRS).
 - **Progress** — acquired / learning / not started vs the goal, due today,
   theoretical lexical coverage, activity over 30 days.
 - **Settings** — goal (100 / 250 / 500 / 556 words), new words per day,
-  translation language (FR/EN), backup export/import, reset.
+  language (FR/EN: the whole interface and the translations), backup
+  export/import, reset.
 - Installable on a phone home screen (web app manifest).
 
 ## Design
@@ -108,6 +109,7 @@ src/
     settings.ts    user settings and defaults
   storage/       persistence: AppData model, JSON validation, localStorage
   ui/            React screens and components
+    i18n/          interface texts: fr.ts (reference) and en.ts (same type)
   App.tsx        app shell and navigation
 ```
 
@@ -241,3 +243,4 @@ kept for statistics, future sync and FSRS parameter optimisation).
 | 2026-12-23 | New word = discovery then 4-choice quiz (first FSRS rating); reviews stay self-rated flashcards. |
 | 2026-12-23 | Free practice and matching never change the FSRS schedule.              |
 | 2026-12-23 | "Learn more" in batches of 5 new words, for the current study day only. |
+| 2026-12-23 | One language setting drives interface and translations; hand-written typed dictionaries, no i18n library. |

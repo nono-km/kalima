@@ -1,17 +1,18 @@
 import { useState } from 'react'
 import { shuffle } from '../../domain/choices'
-import type { TranslationLanguage, VocabEntry } from '../../domain/vocab'
+import type { VocabEntry } from '../../domain/vocab'
+import { useI18n } from '../i18n'
 
 interface MatchingGameProps {
   entries: VocabEntry[]
-  language: TranslationLanguage
   onFinish: (mistakes: number) => void
 }
 
 type Side = 'arabic' | 'meaning'
 
 /** Tap an Arabic word, then its meaning (or the reverse). No effect on the FSRS schedule. */
-export function MatchingGame({ entries, language, onFinish }: MatchingGameProps) {
+export function MatchingGame({ entries, onFinish }: MatchingGameProps) {
+  const { t, language } = useI18n()
   // Each column is shuffled once, when the game starts.
   const [arabicOrder] = useState(() => shuffle(entries))
   const [meaningOrder] = useState(() => shuffle(entries))
@@ -47,7 +48,7 @@ export function MatchingGame({ entries, language, onFinish }: MatchingGameProps)
   return (
     <div className="game">
       <p className="game-prompt">
-        {done ? `Terminé, ${mistakes === 0 ? 'sans erreur' : `${mistakes} erreur${mistakes > 1 ? 's' : ''}`}.` : 'Associez chaque mot à son sens.'}
+        {done ? t.games.matchDone(mistakes) : t.games.matchPrompt}
       </p>
       <div className="matching">
         <div className="matching-column">
@@ -84,7 +85,7 @@ export function MatchingGame({ entries, language, onFinish }: MatchingGameProps)
       <div className="session-actions">
         {done && (
           <button type="button" className="key key-primary" onClick={() => onFinish(mistakes)}>
-            Terminer
+            {t.games.finish}
           </button>
         )}
       </div>

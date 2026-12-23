@@ -3,24 +3,18 @@ import { matchesQuery, wordStatus, type WordStatus } from '../domain/lexicon'
 import type { StudyState } from '../domain/queue'
 import type { VocabEntry } from '../domain/vocab'
 import { FlashCard } from './FlashCard'
-import { formatDelay, formatInteger } from './format'
+import { useI18n } from './i18n'
 import { useNow } from './useNow'
-
-const STATUS_LABELS: Record<WordStatus, string> = {
-  new: 'À découvrir',
-  learning: 'En cours',
-  acquired: 'Acquis',
-}
 
 type Filter = 'all' | WordStatus
 
 export function LexiconScreen({ studyState }: { studyState: StudyState }) {
+  const { t, language, format } = useI18n()
   const [query, setQuery] = useState('')
   const [filter, setFilter] = useState<Filter>('all')
   const [openId, setOpenId] = useState<string | null>(null)
   // Typing stays responsive: the list filters with the deferred value.
   const deferredQuery = useDeferredValue(query)
-  const language = studyState.settings.translationLanguage
 
   const statusOf = (entry: VocabEntry) => wordStatus(studyState.cards[entry.id])
   const counts = { all: studyState.entries.length, new: 0, learning: 0, acquired: 0 }
@@ -37,12 +31,12 @@ export function LexiconScreen({ studyState }: { studyState: StudyState }) {
         <input
           type="search"
           className="search"
-          placeholder="Arabe, français ou phonétique"
-          aria-label="Rechercher un mot"
+          placeholder={t.lexicon.searchPlaceholder}
+          aria-label={t.lexicon.searchLabel}
           value={query}
           onChange={(event) => setQuery(event.target.value)}
         />
-        <div className="filters" role="group" aria-label="Filtrer par statut">
+        <div className="filters" role="group" aria-label={t.lexicon.filterLabel}>
           {(['all', 'new', 'learning', 'acquired'] as const).map((value) => (
             <button
               key={value}
@@ -51,14 +45,14 @@ export function LexiconScreen({ studyState }: { studyState: StudyState }) {
               aria-pressed={filter === value}
               onClick={() => setFilter(value)}
             >
-              {value === 'all' ? 'Tous' : STATUS_LABELS[value]} <span>{formatInteger(counts[value])}</span>
+              {value === 'all' ? t.lexicon.all : t.lexicon.status[value]} <span>{format.integer(counts[value])}</span>
             </button>
           ))}
         </div>
       </div>
 
       {visible.length === 0 ? (
-        <p className="lexicon-empty">Aucun mot ne correspond à cette recherche.</p>
+        <p className="lexicon-empty">{t.lexicon.empty}</p>
       ) : (
         <ul className="word-list">
           {visible.map((entry) => {
@@ -74,8 +68,8 @@ export function LexiconScreen({ studyState }: { studyState: StudyState }) {
                   <span className="word-arabic" lang="ar" dir="rtl">
                     {entry.lemma}
                   </span>
-                  <span className={`status-dot status-${status}`} title={STATUS_LABELS[status]}>
-                    <span className="visually-hidden">{STATUS_LABELS[status]}</span>
+                  <span className={`status-dot status-${status}`} title={t.lexicon.status[status]}>
+                    <span className="visually-hidden">{t.lexicon.status[status]}</span>
                   </span>
                 </button>
               </li>
@@ -90,10 +84,11 @@ export function LexiconScreen({ studyState }: { studyState: StudyState }) {
 }
 
 function WordSheet({ entry, studyState, onClose }: { entry: VocabEntry; studyState: StudyState; onClose: () => void }) {
+  const { t, format } = useI18n()
   const dialog = useRef<HTMLDialogElement>(null)
   const now = useNow()
   const card = studyState.cards[entry.id]
-  const status = wordStatus(card)
+  const status: WordStatus = wordStatus(card)
 
   // A native modal dialog: focus trap, Escape to close and backdrop come for free.
   useEffect(() => {
@@ -101,25 +96,19 @@ function WordSheet({ entry, studyState, onClose }: { entry: VocabEntry; studySta
   }, [])
 
   return (
-    <dialog ref={dialog} className="sheet" onClose={onClose} aria-label={`Fiche du mot ${entry.lemma}`}>
+    <dialog ref={dialog} className="sheet" onClose={onClose} aria-label={t.lexicon.sheetLabel(entry.lemma)}>
       <div className="sheet-header">
-        <span className={`status-pill status-${status}`}>{STATUS_LABELS[status]}</span>
-        <button type="button" className="icon-button" onClick={() => dialog.current?.close()} aria-label="Fermer">
+        <span className={`status-pill status-${status}`}>{t.lexicon.status[status]}</span>
+        <button type="button" className="icon-button" onClick={() => dialog.current?.close()} aria-label={t.common.close}>
           <svg viewBox="0 0 24 24" aria-hidden="true">
             <path d="M6 6l12 12M18 6L6 18" />
           </svg>
         </button>
       </div>
-      <FlashCard
-        entry={entry}
-        language={studyState.settings.translationLanguage}
-        showTransliteration
-        revealed
-        onReveal={() => {}}
-      />
+      <FlashCard entry={entry} showTransliteration revealed onReveal={() => {}} />
       <p className="sheet-footer">
-        Rang {entry.rank} sur {studyState.entries.length}.
-        {card && ` Prochaine révision ${card.dueAt <= now ? 'aujourd’hui' : `dans ${formatDelay(now, card.dueAt)}`}.`}
+        {t.lexicon.rank(entry.rank, studyState.entries.length)}
+        {card && t.lexicon.nextReview(card.dueAt <= now ? null : format.delay(now, card.dueAt))}
       </p>
     </dialog>
   )

@@ -13,45 +13,37 @@ import { previewDueDates, REVIEW_RATINGS, type ReviewRating } from '../domain/sr
 import { studyDayKey } from '../domain/studyDay'
 import type { VocabEntry } from '../domain/vocab'
 import { FlashCard } from './FlashCard'
-import { formatDelay, formatInteger, plural } from './format'
 import { MatchingGame } from './games/MatchingGame'
 import { MultipleChoice } from './games/MultipleChoice'
+import { useI18n } from './i18n'
+import { SessionBar } from './SessionBar'
 import { speakArabic } from './speech'
 import { latest, useNow } from './useNow'
-
-const RATING_LABELS: Record<ReviewRating, string> = {
-  again: 'À revoir',
-  hard: 'Difficile',
-  good: 'Correct',
-  easy: 'Facile',
-}
 
 /** Minimum number of today's new words to offer the end-of-session matching game. */
 const MATCHING_MIN_WORDS = 3
 const MATCHING_MAX_WORDS = 5
 
-type Mode = 'home' | 'session' | 'matching'
+export type LearnMode = 'home' | 'session' | 'matching'
 
 interface LearnScreenProps {
   studyState: StudyState
   lastAnswerAt: Date | null
-  mode: Mode
-  onModeChange: (mode: Mode) => void
+  mode: LearnMode
+  onModeChange: (mode: LearnMode) => void
   onAnswer: (lemmaId: string, rating: ReviewRating) => void
   onLearnMore: () => void
   onRaiseGoal: (goal: number) => void
 }
 
-export type LearnMode = Mode
-
 export function LearnScreen(props: LearnScreenProps) {
   const { studyState, lastAnswerAt, mode, onModeChange, onAnswer, onLearnMore, onRaiseGoal } = props
+  const { t, language, format } = useI18n()
   const [progress, setProgress] = useState<LearnSessionProgress>(startLearnSession)
   const [matchingEntries, setMatchingEntries] = useState<VocabEntry[]>([])
   // Which card is due depends on the current time, so it is refreshed after each answer.
   const now = latest(useNow(), lastAnswerAt)
   const step = nextLearnStep(studyState, progress, now)
-  const language = studyState.settings.translationLanguage
   const todaysNewWords = newWordsOfDay(studyState, now)
 
   function startSession() {
@@ -62,6 +54,11 @@ export function LearnScreen(props: LearnScreenProps) {
   function learnMore() {
     onLearnMore()
     startSession()
+  }
+
+  function startMatching() {
+    setMatchingEntries(pickMatchingSet(todaysNewWords, language, MATCHING_MAX_WORDS))
+    onModeChange('matching')
   }
 
   if (mode === 'session' && step) {
@@ -84,20 +81,11 @@ export function LearnScreen(props: LearnScreenProps) {
     )
   }
 
-  function startMatching() {
-    setMatchingEntries(pickMatchingSet(todaysNewWords, language, MATCHING_MAX_WORDS))
-    onModeChange('matching')
-  }
-
   if (mode === 'matching' && matchingEntries.length > 0) {
     return (
       <section className="session">
         <SessionBar onExit={() => onModeChange('home')} />
-        <MatchingGame
-          entries={matchingEntries}
-          language={language}
-          onFinish={() => onModeChange('home')}
-        />
+        <MatchingGame entries={matchingEntries} onFinish={() => onModeChange('home')} />
       </section>
     )
   }
@@ -106,52 +94,41 @@ export function LearnScreen(props: LearnScreenProps) {
   const newCount = remainingNewToday(studyState, now)
   const goalExhausted = unseenEntries(studyState).length === 0
   const nextGoal = [...GOAL_PRESETS, studyState.entries.length].find((goal) => goal > studyState.settings.goal)
-  const sessionJustEnded = mode === 'session'
 
   return (
     <section className="today">
       {step ? (
         <>
-          <p className="hero-number">{formatInteger(dueCount + newCount)}</p>
-          <p className="today-summary">
-            {dueCount > 0 && <span>{plural(dueCount, 'carte')} à réviser</span>}
-            {dueCount > 0 && newCount > 0 && <span> et </span>}
-            {newCount > 0 && <span>{plural(newCount, 'nouveau mot', 'nouveaux mots')}</span>}
-            {dueCount === 0 && newCount === 0 && <span>Quelques cartes à revoir dans un instant</span>}
-            <span> aujourd’hui.</span>
-          </p>
+          <p className="hero-number">{format.integer(dueCount + newCount)}</p>
+          <p className="today-summary">{t.learn.todaySummary(dueCount, newCount)}</p>
           <button type="button" className="key key-primary" onClick={startSession}>
-            {sessionJustEnded ? 'Continuer' : 'Commencer la session'}
+            {t.learn.start}
           </button>
         </>
       ) : (
         <>
-          <p className="today-summary today-summary-large">
-            {sessionJustEnded ? 'Session terminée.' : 'Objectif du jour atteint.'}
-          </p>
-          <p className="today-detail">Les cartes étudiées reviendront au bon moment pour votre mémoire.</p>
+          <p className="today-summary today-summary-large">{mode === 'session' ? t.learn.sessionDone : t.learn.dayDone}</p>
+          <p className="today-detail">{t.learn.dayDoneDetail}</p>
 
           <div className="today-actions">
             {todaysNewWords.length >= MATCHING_MIN_WORDS && (
               <button type="button" className="key key-secondary" onClick={startMatching}>
-                Associer les mots du jour
+                {t.learn.matchToday}
               </button>
             )}
             {!goalExhausted && (
               <>
                 <button type="button" className="key key-primary" onClick={learnMore}>
-                  Apprendre {LEARN_MORE_BATCH} mots de plus
+                  {t.learn.learnMore(LEARN_MORE_BATCH)}
                 </button>
-                <p className="today-note">Chaque nouveau mot ajoute quelques révisions les jours suivants.</p>
+                <p className="today-note">{t.learn.learnMoreNote}</p>
               </>
             )}
             {goalExhausted && nextGoal && (
               <>
-                <p className="today-note">
-                  Vous avez découvert les {formatInteger(studyState.settings.goal)} mots de votre objectif.
-                </p>
+                <p className="today-note">{t.learn.goalDiscovered(studyState.settings.goal)}</p>
                 <button type="button" className="key key-primary" onClick={() => onRaiseGoal(nextGoal)}>
-                  Passer à {formatInteger(nextGoal)} mots
+                  {t.learn.raiseGoal(nextGoal)}
                 </button>
               </>
             )}
@@ -162,7 +139,7 @@ export function LearnScreen(props: LearnScreenProps) {
   )
 }
 
-/** Entries introduced today (first review today), oldest first. */
+/** Entries introduced today (first review today), by rank. */
 function newWordsOfDay(studyState: StudyState, now: Date): VocabEntry[] {
   const today = studyDayKey(now)
   const ids = new Set(
@@ -170,39 +147,6 @@ function newWordsOfDay(studyState: StudyState, now: Date): VocabEntry[] {
   )
   return studyState.entries.filter((entry) => ids.has(entry.id))
 }
-
-function SessionBar({ onExit, progress, remaining }: { onExit: () => void; progress?: number; remaining?: number }) {
-  return (
-    <header className="session-bar">
-      <button type="button" className="icon-button" onClick={onExit} aria-label="Quitter la session">
-        <svg viewBox="0 0 24 24" aria-hidden="true">
-          <path d="M6 6l12 12M18 6L6 18" />
-        </svg>
-      </button>
-      {progress !== undefined ? (
-        <div
-          className="session-progress"
-          role="progressbar"
-          aria-label="Progression de la session"
-          aria-valuemin={0}
-          aria-valuemax={100}
-          aria-valuenow={Math.round(progress * 100)}
-        >
-          <span style={{ width: `${progress * 100}%` }} />
-        </div>
-      ) : (
-        <span />
-      )}
-      {remaining !== undefined && (
-        <span className="session-remaining" aria-label={`Environ ${remaining} étapes restantes`}>
-          {formatInteger(remaining)}
-        </span>
-      )}
-    </header>
-  )
-}
-
-export { SessionBar }
 
 interface LearnSessionProps {
   step: LearnStep
@@ -216,6 +160,7 @@ interface LearnSessionProps {
 }
 
 function LearnSession({ step, studyState, now, progress, remaining, onComplete, onExit }: LearnSessionProps) {
+  const { t } = useI18n()
   const { settings } = studyState
   const [revealed, setRevealed] = useState(false)
 
@@ -223,15 +168,16 @@ function LearnSession({ step, studyState, now, progress, remaining, onComplete, 
     if (step.kind === 'quiz') return // the quiz handles its own keys
     function onKeyDown(event: KeyboardEvent) {
       if (event.target instanceof HTMLElement && event.target.closest('details, input, select')) return
+      const confirmKey = event.key === ' ' || event.key === 'Enter'
       if (event.key === 'Escape') onExit()
       else if (event.key === 'l' || event.key === 'L') speakArabic(step.entry.lemma)
-      else if (step.kind === 'discover' && (event.key === ' ' || event.key === 'Enter')) {
-        event.preventDefault()
-        onComplete()
-      } else if (!revealed && (event.key === ' ' || event.key === 'Enter')) {
+      else if (!revealed && confirmKey) {
         event.preventDefault()
         setRevealed(true)
-      } else if (revealed && ['1', '2', '3', '4'].includes(event.key)) {
+      } else if (revealed && step.kind === 'discover' && confirmKey) {
+        event.preventDefault()
+        onComplete()
+      } else if (revealed && step.kind === 'review' && ['1', '2', '3', '4'].includes(event.key)) {
         onComplete(REVIEW_RATINGS[Number(event.key) - 1])
       }
     }
@@ -239,83 +185,64 @@ function LearnSession({ step, studyState, now, progress, remaining, onComplete, 
     return () => window.removeEventListener('keydown', onKeyDown)
   }, [step, revealed, onComplete, onExit])
 
-  return (
-    <section className="session">
-      <SessionBar onExit={onExit} progress={progress} remaining={remaining} />
-
-      {step.kind === 'quiz' ? (
+  if (step.kind === 'quiz') {
+    return (
+      <section className="session">
+        <SessionBar onExit={onExit} progress={progress} remaining={remaining} />
         <MultipleChoice
           entry={step.entry}
           pool={studyState.entries}
-          language={settings.translationLanguage}
           showTransliteration={settings.showTransliteration}
           onDone={(correct) => onComplete(correct ? 'good' : 'again')}
         />
-      ) : step.kind === 'discover' ? (
-        <>
-          <FlashCard
-            entry={step.entry}
-            language={settings.translationLanguage}
-            showTransliteration={settings.showTransliteration}
-            revealed
-            onReveal={() => {}}
-            badge="Nouveau mot"
-          />
-          <div className="session-actions">
-            <button type="button" className="key key-primary" onClick={() => onComplete()}>
-              Je retiens
-            </button>
-          </div>
-        </>
-      ) : (
-        <ReviewCard step={step} studyState={studyState} now={now} revealed={revealed} onReveal={() => setRevealed(true)} onRate={onComplete} />
-      )}
+      </section>
+    )
+  }
+
+  const dueDates = step.kind === 'review' ? previewDueDates(studyState.cards[step.entry.id], now) : null
+  return (
+    <section className="session">
+      <SessionBar onExit={onExit} progress={progress} remaining={remaining} />
+      <FlashCard
+        entry={step.entry}
+        showTransliteration={settings.showTransliteration}
+        revealed={revealed}
+        onReveal={() => setRevealed(true)}
+        badge={step.kind === 'discover' ? t.card.newWord : undefined}
+      />
+      <div className="session-actions">
+        {!revealed ? (
+          <button type="button" className="key key-primary" onClick={() => setRevealed(true)} aria-keyshortcuts="Space">
+            {t.common.showAnswer}
+          </button>
+        ) : dueDates ? (
+          <RatingKeys now={now} dueDates={dueDates} onRate={onComplete} />
+        ) : (
+          <button type="button" className="key key-primary" onClick={() => onComplete()}>
+            {t.learn.remember}
+          </button>
+        )}
+      </div>
     </section>
   )
 }
 
-interface ReviewCardProps {
-  step: LearnStep
-  studyState: StudyState
-  now: Date
-  revealed: boolean
-  onReveal: () => void
-  onRate: (rating: ReviewRating) => void
-}
-
-function ReviewCard({ step, studyState, now, revealed, onReveal, onRate }: ReviewCardProps) {
-  const dueDates = previewDueDates(studyState.cards[step.entry.id], now)
+function RatingKeys({ now, dueDates, onRate }: { now: Date; dueDates: Record<ReviewRating, Date>; onRate: (rating: ReviewRating) => void }) {
+  const { t, format } = useI18n()
   return (
-    <>
-      <FlashCard
-        entry={step.entry}
-        language={studyState.settings.translationLanguage}
-        showTransliteration={studyState.settings.showTransliteration}
-        revealed={revealed}
-        onReveal={onReveal}
-      />
-      <div className="session-actions">
-        {revealed ? (
-          <div className="ratings" role="group" aria-label="Évaluer votre réponse">
-            {REVIEW_RATINGS.map((rating, index) => (
-              <button
-                key={rating}
-                type="button"
-                className={`key rating ${rating === 'good' ? 'key-primary' : 'key-secondary'} rating-${rating}`}
-                onClick={() => onRate(rating)}
-                aria-keyshortcuts={String(index + 1)}
-              >
-                <span className="rating-label">{RATING_LABELS[rating]}</span>
-                <span className="rating-delay">{formatDelay(now, dueDates[rating])}</span>
-              </button>
-            ))}
-          </div>
-        ) : (
-          <button type="button" className="key key-primary" onClick={onReveal} aria-keyshortcuts="Space">
-            Afficher la réponse
-          </button>
-        )}
-      </div>
-    </>
+    <div className="ratings" role="group" aria-label={t.learn.rateAnswer}>
+      {REVIEW_RATINGS.map((rating, index) => (
+        <button
+          key={rating}
+          type="button"
+          className={`key rating ${rating === 'good' ? 'key-primary' : 'key-secondary'} rating-${rating}`}
+          onClick={() => onRate(rating)}
+          aria-keyshortcuts={String(index + 1)}
+        >
+          <span className="rating-label">{t.learn.ratings[rating]}</span>
+          <span className="rating-delay">{format.delay(now, dueDates[rating])}</span>
+        </button>
+      ))}
+    </div>
   )
 }

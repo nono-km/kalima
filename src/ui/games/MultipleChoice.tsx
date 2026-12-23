@@ -1,20 +1,21 @@
 import { useEffect, useState } from 'react'
 import { buildChoices } from '../../domain/choices'
-import type { TranslationLanguage, VocabEntry } from '../../domain/vocab'
+import type { VocabEntry } from '../../domain/vocab'
+import { useI18n } from '../i18n'
 import { ListenButton } from '../ListenButton'
 
 interface MultipleChoiceProps {
   entry: VocabEntry
   /** Entries to draw the three distractors from. */
   pool: VocabEntry[]
-  language: TranslationLanguage
   showTransliteration: boolean
   /** Called when the user moves on, with whether the first choice was right. */
   onDone: (correct: boolean) => void
 }
 
 /** Arabic word → pick its meaning among four. Feedback is shown before moving on. */
-export function MultipleChoice({ entry, pool, language, showTransliteration, onDone }: MultipleChoiceProps) {
+export function MultipleChoice({ entry, pool, showTransliteration, onDone }: MultipleChoiceProps) {
+  const { t, language } = useI18n()
   // Built once, so the options never move while answering.
   const [choices] = useState(() => buildChoices(entry, pool, language))
   const [chosenId, setChosenId] = useState<string | null>(null)
@@ -49,11 +50,11 @@ export function MultipleChoice({ entry, pool, language, showTransliteration, onD
           <ListenButton text={entry.lemma} />
         </div>
         <p className="game-prompt" role="status">
-          {!answered ? 'Quel est le sens de ce mot ?' : correct ? 'Bonne réponse.' : 'Ce n’est pas ça : la bonne réponse est en surbrillance.'}
+          {!answered ? t.games.meaningPrompt : correct ? t.games.rightAnswer : t.games.wrongAnswer}
         </p>
       </div>
 
-      <div className="choice-list" role="group" aria-label="Choisissez le sens">
+      <div className="choice-list" role="group" aria-label={t.games.chooseMeaning}>
         {choices.map((choice, index) => {
           const state = !answered ? '' : choice.id === entry.id ? 'is-right' : choice.id === chosenId ? 'is-wrong' : 'is-dim'
           return (
@@ -74,7 +75,7 @@ export function MultipleChoice({ entry, pool, language, showTransliteration, onD
       <div className="session-actions">
         {answered && (
           <button type="button" className="key key-primary" onClick={() => onDone(correct)}>
-            Continuer
+            {t.common.continue}
           </button>
         )}
       </div>

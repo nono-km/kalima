@@ -1,5 +1,6 @@
-import { useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { createLocalStorageRepository } from './storage/localStorageRepository'
+import { createI18n, I18nContext, type Messages } from './ui/i18n'
 import { LearnScreen, type LearnMode } from './ui/LearnScreen'
 import { LexiconScreen } from './ui/LexiconScreen'
 import { PracticeScreen } from './ui/PracticeScreen'
@@ -11,12 +12,12 @@ const repository = createLocalStorageRepository()
 
 // Simple stroke icons (24×24), drawn with currentColor.
 const TABS = [
-  { id: 'learn', label: 'Apprendre', icon: 'M4 7h12v13H4zM8 4h12v13' },
-  { id: 'practice', label: 'S’entraîner', icon: 'M13 3L5 14h6l-1 7 8-11h-6z' },
-  { id: 'lexicon', label: 'Lexique', icon: 'M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3zM5 17a3 3 0 0 1 3-3h11' },
-  { id: 'progress', label: 'Progrès', icon: 'M5 20V12M12 20V5M19 20v-8' },
-  { id: 'settings', label: 'Réglages', icon: 'M4 7h9M17 7h3M4 17h3M11 17h9M15 5v4M9 15v4' },
-] as const
+  { id: 'learn', icon: 'M4 7h12v13H4zM8 4h12v13' },
+  { id: 'practice', icon: 'M13 3L5 14h6l-1 7 8-11h-6z' },
+  { id: 'lexicon', icon: 'M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3zM5 17a3 3 0 0 1 3-3h11' },
+  { id: 'progress', icon: 'M5 20V12M12 20V5M19 20v-8' },
+  { id: 'settings', icon: 'M4 7h9M17 7h3M4 17h3M11 17h9M15 5v4M9 15v4' },
+] as const satisfies readonly { id: keyof Messages['tabs']; icon: string }[]
 
 type TabId = (typeof TABS)[number]['id']
 
@@ -25,6 +26,12 @@ function App() {
   const [learnMode, setLearnMode] = useState<LearnMode>('home')
   const [inPractice, setInPractice] = useState(false)
   const { data, studyState, lastAnswerAt, answer, learnMore, updateSettings, replaceData } = useAppData(repository)
+  const language = data.settings.translationLanguage
+  const i18n = useMemo(() => createI18n(language), [language])
+  // Lets screen readers and the browser (hyphenation, fonts) know the page language.
+  useEffect(() => {
+    document.documentElement.lang = language
+  }, [language])
   const fullScreen = (tab === 'learn' && learnMode !== 'home') || (tab === 'practice' && inPractice)
 
   function selectTab(id: TabId) {
@@ -35,44 +42,46 @@ function App() {
   }
 
   return (
-    <div className={fullScreen ? 'app app-fullscreen' : 'app'}>
-      <main className="screen">
-        {tab === 'learn' && (
-          <LearnScreen
-            studyState={studyState}
-            lastAnswerAt={lastAnswerAt}
-            mode={learnMode}
-            onModeChange={setLearnMode}
-            onAnswer={answer}
-            onLearnMore={learnMore}
-            onRaiseGoal={(goal) => updateSettings({ goal })}
-          />
-        )}
-        {tab === 'practice' && <PracticeScreen studyState={studyState} inRound={inPractice} onRoundChange={setInPractice} />}
-        {tab === 'lexicon' && <LexiconScreen studyState={studyState} />}
-        {tab === 'progress' && <ProgressScreen studyState={studyState} />}
-        {tab === 'settings' && <SettingsScreen data={data} onChange={updateSettings} onReplaceData={replaceData} />}
-      </main>
+    <I18nContext value={i18n}>
+      <div className={fullScreen ? 'app app-fullscreen' : 'app'}>
+        <main className="screen">
+          {tab === 'learn' && (
+            <LearnScreen
+              studyState={studyState}
+              lastAnswerAt={lastAnswerAt}
+              mode={learnMode}
+              onModeChange={setLearnMode}
+              onAnswer={answer}
+              onLearnMore={learnMore}
+              onRaiseGoal={(goal) => updateSettings({ goal })}
+            />
+          )}
+          {tab === 'practice' && <PracticeScreen studyState={studyState} inRound={inPractice} onRoundChange={setInPractice} />}
+          {tab === 'lexicon' && <LexiconScreen studyState={studyState} />}
+          {tab === 'progress' && <ProgressScreen studyState={studyState} />}
+          {tab === 'settings' && <SettingsScreen data={data} onChange={updateSettings} onReplaceData={replaceData} />}
+        </main>
 
-      {!fullScreen && (
-        <nav className="tabs" aria-label="Navigation principale">
-          {TABS.map(({ id, label, icon }) => (
-            <button
-              key={id}
-              type="button"
-              className="tab"
-              aria-current={tab === id ? 'page' : undefined}
-              onClick={() => selectTab(id)}
-            >
-              <svg viewBox="0 0 24 24" aria-hidden="true">
-                <path d={icon} />
-              </svg>
-              {label}
-            </button>
-          ))}
-        </nav>
-      )}
-    </div>
+        {!fullScreen && (
+          <nav className="tabs" aria-label={i18n.t.tabs.navigation}>
+            {TABS.map(({ id, icon }) => (
+              <button
+                key={id}
+                type="button"
+                className="tab"
+                aria-current={tab === id ? 'page' : undefined}
+                onClick={() => selectTab(id)}
+              >
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d={icon} />
+                </svg>
+                {i18n.t.tabs[id]}
+              </button>
+            ))}
+          </nav>
+        )}
+      </div>
+    </I18nContext>
   )
 }
 

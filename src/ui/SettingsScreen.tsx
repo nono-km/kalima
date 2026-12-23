@@ -1,8 +1,8 @@
 import { useRef, useState, type ChangeEvent } from 'react'
 import { GOAL_PRESETS, NEW_CARDS_PER_DAY_PRESETS, type Settings } from '../domain/settings'
 import type { TranslationLanguage } from '../domain/vocab'
-import { emptyAppData, fromStored, InvalidAppDataError, toStored, type AppData } from '../storage/appData'
-import { formatInteger, formatPercent } from './format'
+import { emptyAppData, fromStored, toStored, type AppData } from '../storage/appData'
+import { useI18n } from './i18n'
 import { dataset } from './vocabulary'
 
 interface SettingsScreenProps {
@@ -12,11 +12,13 @@ interface SettingsScreenProps {
 }
 
 const LANGUAGES: { value: TranslationLanguage; label: string }[] = [
+  // Each language is named in itself, so it can be found whatever the current language.
   { value: 'fr', label: 'Français' },
   { value: 'en', label: 'English' },
 ]
 
 export function SettingsScreen({ data, onChange, onReplaceData }: SettingsScreenProps) {
+  const { t } = useI18n()
   const { settings } = data
   const total = dataset.entries.length
   const goalOptions = [...GOAL_PRESETS.filter((goal) => goal < total), total]
@@ -30,11 +32,11 @@ export function SettingsScreen({ data, onChange, onReplaceData }: SettingsScreen
     const blob = new Blob([JSON.stringify(toStored(data), null, 2)], { type: 'application/json' })
     const link = document.createElement('a')
     link.href = URL.createObjectURL(blob)
-    link.download = `quran-vocab-sauvegarde-${new Date().toISOString().slice(0, 10)}.json`
+    link.download = `${t.settings.backupFileName}-${new Date().toISOString().slice(0, 10)}.json`
     link.click()
     // Revoking immediately can cancel the download in Safari.
     setTimeout(() => URL.revokeObjectURL(link.href), 1000)
-    setMessage('Sauvegarde téléchargée.')
+    setMessage(t.settings.exported)
   }
 
   async function importBackup(event: ChangeEvent<HTMLInputElement>) {
@@ -43,33 +45,33 @@ export function SettingsScreen({ data, onChange, onReplaceData }: SettingsScreen
     if (!file) return
     try {
       const imported = fromStored(JSON.parse(await file.text()))
-      if (!window.confirm('Remplacer votre progression actuelle par celle de la sauvegarde ?')) return
+      if (!window.confirm(t.settings.confirmImport)) return
       onReplaceData(imported)
-      setMessage(`Sauvegarde restaurée : ${formatInteger(Object.keys(imported.cards).length)} mots étudiés.`)
-    } catch (error) {
-      const reason = error instanceof InvalidAppDataError ? error.message : 'Le fichier n’est pas un JSON valide.'
-      setMessage(`Import impossible. ${reason}`)
+      setMessage(t.settings.imported(Object.keys(imported.cards).length))
+    } catch {
+      // Invalid JSON or invalid backup shape: the details only matter to developers.
+      setMessage(t.settings.importFailed)
     }
   }
 
   function resetProgress() {
-    if (!window.confirm('Effacer toute votre progression ? Les réglages seront conservés. Cette action est définitive.')) return
+    if (!window.confirm(t.settings.confirmReset)) return
     onReplaceData({ ...emptyAppData(), settings })
-    setMessage('Progression effacée.')
+    setMessage(t.settings.resetDone)
   }
 
   return (
     <section className="settings">
       <fieldset className="field">
-        <legend>Objectif de vocabulaire</legend>
-        <p className="field-help">Les mots sont introduits du plus fréquent au moins fréquent.</p>
+        <legend>{t.settings.goal}</legend>
+        <p className="field-help">{t.settings.goalHelp}</p>
         <div className="choices">
           {goalOptions.map((goal) => (
             <label key={goal} className="choice">
               <input type="radio" name="goal" checked={settings.goal === goal} onChange={() => onChange({ goal })} />
               <span>
-                {formatInteger(goal)} mots
-                <small>{formatPercent(coverageOf(goal))} du texte</small>
+                {t.settings.words(goal)}
+                <small>{t.settings.ofText(coverageOf(goal))}</small>
               </span>
             </label>
           ))}
@@ -77,7 +79,7 @@ export function SettingsScreen({ data, onChange, onReplaceData }: SettingsScreen
       </fieldset>
 
       <fieldset className="field">
-        <legend>Nouveaux mots par jour</legend>
+        <legend>{t.settings.newPerDay}</legend>
         <div className="choices">
           {NEW_CARDS_PER_DAY_PRESETS.map((count) => (
             <label key={count} className="choice">
@@ -91,11 +93,12 @@ export function SettingsScreen({ data, onChange, onReplaceData }: SettingsScreen
             </label>
           ))}
         </div>
-        <p className="field-help">Chaque nouveau mot entraîne des révisions les jours suivants : 10 par jour est un bon rythme.</p>
+        <p className="field-help">{t.settings.newPerDayHelp}</p>
       </fieldset>
 
       <fieldset className="field">
-        <legend>Langue des traductions</legend>
+        <legend>{t.settings.language}</legend>
+        <p className="field-help">{t.settings.languageHelp}</p>
         <div className="choices">
           {LANGUAGES.map(({ value, label }) => (
             <label key={value} className="choice">
@@ -105,22 +108,19 @@ export function SettingsScreen({ data, onChange, onReplaceData }: SettingsScreen
                 checked={settings.translationLanguage === value}
                 onChange={() => onChange({ translationLanguage: value })}
               />
-              <span>{label}</span>
+              <span lang={value}>{label}</span>
             </label>
           ))}
         </div>
       </fieldset>
 
       <fieldset className="field">
-        <legend>Prononciation</legend>
-        <p className="field-help">
-          Translittération affichée au verso, sous le mot arabe, après avoir essayé de le lire. Générée automatiquement à
-          partir des voyelles : c’est une aide, pas une référence.
-        </p>
+        <legend>{t.settings.pronunciation}</legend>
+        <p className="field-help">{t.settings.pronunciationHelp}</p>
         <div className="choices">
           {[
-            { value: true, label: 'Afficher' },
-            { value: false, label: 'Masquer' },
+            { value: true, label: t.settings.show },
+            { value: false, label: t.settings.hide },
           ].map(({ value, label }) => (
             <label key={label} className="choice">
               <input
@@ -136,17 +136,14 @@ export function SettingsScreen({ data, onChange, onReplaceData }: SettingsScreen
       </fieldset>
 
       <fieldset className="field">
-        <legend>Sauvegarde</legend>
-        <p className="field-help">
-          Votre progression est enregistrée dans ce navigateur uniquement. Exportez-la régulièrement, surtout sur iPhone,
-          où Safari peut effacer les données d’un site non utilisé pendant plusieurs jours.
-        </p>
+        <legend>{t.settings.backup}</legend>
+        <p className="field-help">{t.settings.backupHelp}</p>
         <div className="actions">
           <button type="button" className="key key-secondary" onClick={exportBackup}>
-            Exporter la progression
+            {t.settings.export}
           </button>
           <button type="button" className="key key-secondary" onClick={() => fileInput.current?.click()}>
-            Importer une sauvegarde
+            {t.settings.import}
           </button>
           <input ref={fileInput} type="file" accept="application/json,.json" hidden onChange={importBackup} />
         </div>
@@ -158,16 +155,13 @@ export function SettingsScreen({ data, onChange, onReplaceData }: SettingsScreen
       </fieldset>
 
       <fieldset className="field">
-        <legend>Réinitialiser</legend>
+        <legend>{t.settings.reset}</legend>
         <button type="button" className="key key-danger" onClick={resetProgress}>
-          Effacer la progression
+          {t.settings.resetButton}
         </button>
       </fieldset>
 
-      <p className="about">
-        {formatInteger(total)} lemmes, dataset v{dataset.datasetVersion}. Traductions établies par comparaison de sources
-        (Quranic Arabic Corpus, QuranicWords…), sans validation exhaustive par un spécialiste.
-      </p>
+      <p className="about">{t.settings.about(total, dataset.datasetVersion)}</p>
     </section>
   )
 }

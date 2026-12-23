@@ -11,27 +11,13 @@ import {
 import type { StudyState } from '../domain/queue'
 import type { VocabEntry } from '../domain/vocab'
 import { FlashCard } from './FlashCard'
-import { formatInteger } from './format'
 import { ListeningChoice } from './games/ListeningChoice'
 import { MatchingGame } from './games/MatchingGame'
 import { MultipleChoice } from './games/MultipleChoice'
-import { SessionBar } from './LearnScreen'
+import { useI18n } from './i18n'
+import { SessionBar } from './SessionBar'
 import { isSpeechSupported } from './speech'
 import { useNow } from './useNow'
-
-const SET_LABELS: Record<PracticeSet, { title: string; help: (count: number) => string }> = {
-  learning: { title: 'Mots en cours', help: (n) => `${n} pas encore acquis` },
-  difficult: { title: 'Mots difficiles', help: (n) => `${n} oublié${n > 1 ? 's' : ''} ou jugé${n > 1 ? 's' : ''} difficile${n > 1 ? 's' : ''}` },
-  today: { title: 'Mots du jour', help: (n) => `${n} découvert${n > 1 ? 's' : ''} aujourd’hui` },
-  studied: { title: 'Tous les mots étudiés', help: (n) => `${n} au total` },
-}
-
-const MODE_LABELS: Record<PracticeMode, { title: string; help: string }> = {
-  flashcards: { title: 'Cartes', help: 'Retrouver le sens, puis vérifier' },
-  choice: { title: 'QCM', help: 'Choisir le sens parmi quatre' },
-  listening: { title: 'Écoute', help: 'Reconnaître le mot entendu' },
-  matching: { title: 'Association', help: 'Relier mots et sens' },
-}
 
 interface Round {
   mode: PracticeMode
@@ -48,6 +34,7 @@ interface PracticeScreenProps {
 }
 
 export function PracticeScreen({ studyState, inRound, onRoundChange }: PracticeScreenProps) {
+  const { t, format } = useI18n()
   const now = useNow()
   const [set, setSet] = useState<PracticeSet>('learning')
   const [mode, setMode] = useState<PracticeMode>('choice')
@@ -84,18 +71,17 @@ export function PracticeScreen({ studyState, inRound, onRoundChange }: PracticeS
       return (
         <section className="today">
           <p className="hero-number">
-            {round.mode === 'matching' ? formatInteger(round.queue.length) : `${round.correct}/${round.answered}`}
+            {round.mode === 'matching' ? format.integer(round.queue.length) : `${round.correct}/${round.answered}`}
           </p>
           <p className="today-summary">
-            {round.mode === 'matching' ? 'mots associés.' : 'bonnes réponses.'} L’entraînement ne modifie pas votre
-            planning de révision.
+            {round.mode === 'matching' ? t.practice.matchedWords : t.practice.correctAnswers} {t.practice.noScheduleChange}
           </p>
           <div className="today-actions">
             <button type="button" className="key key-primary" onClick={start}>
-              Recommencer
+              {t.practice.restart}
             </button>
             <button type="button" className="key key-secondary" onClick={exit}>
-              Changer d’exercice
+              {t.practice.changeExercise}
             </button>
           </div>
         </section>
@@ -103,7 +89,6 @@ export function PracticeScreen({ studyState, inRound, onRoundChange }: PracticeS
     }
 
     const entry = round.queue[round.index]
-    const language = studyState.settings.translationLanguage
     const step = `${round.index}:${entry.id}`
     return (
       <section className="session">
@@ -113,14 +98,13 @@ export function PracticeScreen({ studyState, inRound, onRoundChange }: PracticeS
           remaining={round.mode === 'matching' ? undefined : round.queue.length - round.index}
         />
         {round.mode === 'matching' && (
-          <MatchingGame entries={round.queue} language={language} onFinish={() => answer(true)} />
+          <MatchingGame entries={round.queue} onFinish={() => answer(true)} />
         )}
         {round.mode === 'choice' && (
           <MultipleChoice
             key={step}
             entry={entry}
             pool={studyState.entries}
-            language={language}
             showTransliteration={studyState.settings.showTransliteration}
             onDone={(correct) => answer(correct)}
           />
@@ -130,7 +114,6 @@ export function PracticeScreen({ studyState, inRound, onRoundChange }: PracticeS
             key={step}
             entry={entry}
             pool={studyState.entries}
-            language={language}
             onDone={(correct) => answer(correct)}
           />
         )}
@@ -144,11 +127,11 @@ export function PracticeScreen({ studyState, inRound, onRoundChange }: PracticeS
   return (
     <section className="practice">
       <p className="practice-intro">
-        Révisez librement, autant que vous voulez. L’entraînement ne modifie pas le planning de vos révisions.
+        {t.practice.intro}
       </p>
 
       <fieldset className="field">
-        <legend>Quels mots ?</legend>
+        <legend>{t.practice.whichWords}</legend>
         <div className="option-grid">
           {PRACTICE_SETS.map((value) => {
             const count = practiceEntries(studyState, value, now).length
@@ -156,8 +139,8 @@ export function PracticeScreen({ studyState, inRound, onRoundChange }: PracticeS
               <label key={value} className="choice choice-wide">
                 <input type="radio" name="practice-set" checked={set === value} onChange={() => setSet(value)} />
                 <span>
-                  {SET_LABELS[value].title}
-                  <small>{SET_LABELS[value].help(count)}</small>
+                  {t.practice.sets[value].title}
+                  <small>{t.practice.sets[value].help(count)}</small>
                 </span>
               </label>
             )
@@ -166,14 +149,14 @@ export function PracticeScreen({ studyState, inRound, onRoundChange }: PracticeS
       </fieldset>
 
       <fieldset className="field">
-        <legend>Quel exercice ?</legend>
+        <legend>{t.practice.whichExercise}</legend>
         <div className="option-grid">
           {available.map((value) => (
             <label key={value} className="choice choice-wide">
               <input type="radio" name="practice-mode" checked={mode === value} onChange={() => setMode(value)} />
               <span>
-                {MODE_LABELS[value].title}
-                <small>{MODE_LABELS[value].help}</small>
+                {t.practice.modes[value].title}
+                <small>{t.practice.modes[value].help}</small>
               </span>
             </label>
           ))}
@@ -182,13 +165,11 @@ export function PracticeScreen({ studyState, inRound, onRoundChange }: PracticeS
 
       {!enough && (
         <p className="field-help">
-          {pool.length === 0
-            ? 'Aucun mot dans cette sélection pour l’instant : apprenez quelques mots dans l’onglet Apprendre.'
-            : `Il faut au moins ${MIN_WORDS[mode]} mots pour cet exercice.`}
+          {pool.length === 0 ? t.practice.noWords : t.practice.needAtLeast(MIN_WORDS[mode])}
         </p>
       )}
       <button type="button" className="key key-primary" disabled={!enough} onClick={start}>
-        Commencer
+        {t.practice.start}
       </button>
     </section>
   )
@@ -196,12 +177,12 @@ export function PracticeScreen({ studyState, inRound, onRoundChange }: PracticeS
 
 /** Practice flashcard: self-check without FSRS rating. */
 function PracticeCard({ entry, studyState, onAnswer }: { entry: VocabEntry; studyState: StudyState; onAnswer: (known: boolean) => void }) {
+  const { t } = useI18n()
   const [revealed, setRevealed] = useState(false)
   return (
     <>
       <FlashCard
         entry={entry}
-        language={studyState.settings.translationLanguage}
         showTransliteration={studyState.settings.showTransliteration}
         revealed={revealed}
         onReveal={() => setRevealed(true)}
@@ -210,15 +191,15 @@ function PracticeCard({ entry, studyState, onAnswer }: { entry: VocabEntry; stud
         {revealed ? (
           <div className="ratings ratings-two">
             <button type="button" className="key key-secondary rating-again" onClick={() => onAnswer(false)}>
-              À revoir
+              {t.practice.again}
             </button>
             <button type="button" className="key key-primary" onClick={() => onAnswer(true)}>
-              Je savais
+              {t.practice.knew}
             </button>
           </div>
         ) : (
           <button type="button" className="key key-primary" onClick={() => setRevealed(true)}>
-            Afficher la réponse
+            {t.common.showAnswer}
           </button>
         )}
       </div>

@@ -1,18 +1,19 @@
 import { useEffect, useState } from 'react'
 import { buildChoices } from '../../domain/choices'
-import type { TranslationLanguage, VocabEntry } from '../../domain/vocab'
+import type { VocabEntry } from '../../domain/vocab'
+import { useI18n } from '../i18n'
 import { speakArabic } from '../speech'
 
 interface ListeningChoiceProps {
   entry: VocabEntry
   /** Entries to draw the three distractors from. */
   pool: VocabEntry[]
-  language: TranslationLanguage
   onDone: (correct: boolean) => void
 }
 
 /** Hear a word, then pick its written Arabic form among four. */
-export function ListeningChoice({ entry, pool, language, onDone }: ListeningChoiceProps) {
+export function ListeningChoice({ entry, pool, onDone }: ListeningChoiceProps) {
+  const { t, language } = useI18n()
   // Built once, so the options never move while answering.
   const [choices] = useState(() => buildChoices(entry, pool, language))
   const [chosenId, setChosenId] = useState<string | null>(null)
@@ -40,16 +41,16 @@ export function ListeningChoice({ entry, pool, language, onDone }: ListeningChoi
           <svg viewBox="0 0 24 24" aria-hidden="true">
             <path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5zM15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11" />
           </svg>
-          <span>Écouter le mot</span>
+          <span>{t.games.listenWord}</span>
         </button>
         <p className="game-prompt" role="status">
           {!answered
-            ? 'Quel mot avez-vous entendu ?'
-            : `${correct ? 'Bonne réponse' : 'Ce n’était pas ça'} : ${entry.transliteration}, « ${entry.translations[language].flashcard} ».`}
+            ? t.games.listenPrompt
+            : t.games.listenResult(correct, entry.transliteration, entry.translations[language].flashcard)}
         </p>
       </div>
 
-      <div className="choice-list choice-list-arabic" role="group" aria-label="Choisissez le mot entendu">
+      <div className="choice-list choice-list-arabic" role="group" aria-label={t.games.chooseHeard}>
         {choices.map((choice, index) => {
           const state = !answered ? '' : choice.id === entry.id ? 'is-right' : choice.id === chosenId ? 'is-wrong' : 'is-dim'
           return (
@@ -72,7 +73,7 @@ export function ListeningChoice({ entry, pool, language, onDone }: ListeningChoi
       <div className="session-actions">
         {answered && (
           <button type="button" className="key key-primary" onClick={() => onDone(correct)}>
-            Continuer
+            {t.common.continue}
           </button>
         )}
       </div>
