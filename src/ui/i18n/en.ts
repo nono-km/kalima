@@ -178,7 +178,7 @@ export const en: Messages = {
       'Without an account, your progress is stored in this browser only. Export it regularly, especially on iPhone, where Safari may erase the data of a site left unused for several days.',
     export: 'Export progress',
     import: 'Import a backup',
-    backupFileName: 'quran-vocab-backup',
+    backupFileName: 'kalima-backup',
     exported: 'Backup downloaded.',
     confirmImport: 'Replace your current progress with the backup?',
     imported: (studied) => `Backup restored: ${n(studied)} words studied.`,

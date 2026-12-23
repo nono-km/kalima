@@ -188,7 +188,7 @@ export const fr = {
       'Sans compte, votre progression est enregistrée dans ce navigateur uniquement. Exportez-la régulièrement, surtout sur iPhone, où Safari peut effacer les données d’un site non utilisé pendant plusieurs jours.',
     export: 'Exporter la progression',
     import: 'Importer une sauvegarde',
-    backupFileName: 'quran-vocab-sauvegarde',
+    backupFileName: 'kalima-sauvegarde',
     exported: 'Sauvegarde téléchargée.',
     confirmImport: 'Remplacer votre progression actuelle par celle de la sauvegarde ?',
     imported: (studied: number) => `Sauvegarde restaurée : ${n(studied)} mots étudiés.`,

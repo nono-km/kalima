@@ -1,10 +1,12 @@
-# Quran Vocab (working title)
+# Kalima
 
 A responsive web app to learn the most frequent lemmas of the Qur'an with
 flashcards and spaced repetition (FSRS).
 
-> Status: **local MVP**. Review sessions, FSRS scheduling, dashboard, settings
-> and backup work locally. Accounts, sync (Supabase) and deployment are next.
+*Kalima* (كَلِمَة) means "word".
+
+> Live at **https://nono-km.github.io/kalima/** (GitHub Pages, deployed on each
+> push to `main`). Optional account and sync with Supabase.
 
 ## Features
 
@@ -222,7 +224,8 @@ is not saved: leaving the session before its quiz returns it to the unseen words
 
 ## User data
 
-Everything is stored in the browser (`localStorage`, key `quran-vocab:data`):
+Everything is stored in the browser (`localStorage`, key `quran-vocab:data`, kept
+from the app's working title so existing progress is not lost):
 settings, FSRS state per `lemma_id`, and the full answer history (append-only,
 kept for statistics, future sync and FSRS parameter optimisation).
 
