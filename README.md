@@ -29,6 +29,9 @@ flashcards and spaced repetition (FSRS).
   nature, frequency, optional linguistic note.
 - **Progress** — acquired / learning / not started vs the goal, due today,
   theoretical lexical coverage, activity over 30 days.
+- **Account (optional)** — sign in with a one-time code sent by email to sync
+  progress across devices (Supabase). Without an account, everything stays in
+  the browser as before.
 - **Settings** — goal (100 / 250 / 500 / 556 words), new words per day,
   language (FR/EN: the whole interface and the translations), backup
   export/import, reset.
@@ -197,6 +200,26 @@ quiz, a few minutes after discovering it.
 (`extraNewCards`, stored per study day). A word discovered but not yet quizzed
 is not saved: leaving the session before its quiz returns it to the unseen words.
 
+## Accounts and sync (Supabase)
+
+- **Sign-in**: email one-time code (`signInWithOtp` + `verifyOtp`). A code, not
+  a magic link, because on iPhone a link opens Safari instead of the app
+  installed on the home screen.
+- **Storage**: one row per user in `user_progress` (`supabase/schema.sql`),
+  holding the same JSON document as localStorage and backups. Row Level
+  Security: a signed-in user can only read and write their own row; anonymous
+  visitors have no access; no client can delete rows.
+- **Sync**: when signing in, when the app comes back to the foreground and 3 s
+  after local changes. Each sync downloads the cloud copy, merges it
+  (`src/storage/merge.ts`, tested) and uploads the result: union of review
+  histories, most recently reviewed state per card, most recently changed
+  settings. Import and reset replace the cloud copy instead of merging.
+- **Configuration**: `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY`
+  (`.env.local` locally, repository variables for the GitHub Pages build).
+  Both are public by design. Without them, the account panel is hidden.
+- **Dependency**: `@supabase/supabase-js`, the official client (OTP sign-in,
+  session refresh, queries).
+
 ## User data
 
 Everything is stored in the browser (`localStorage`, key `quran-vocab:data`):
@@ -213,7 +236,10 @@ kept for statistics, future sync and FSRS parameter optimisation).
 
 ## Known limitations
 
-- No sync between devices yet (planned: Supabase with magic link).
+- Sync merges whole documents: fine for one person's progress, but each sync
+  transfers the full review history (about 1–2 MB after years of daily use).
+- Supabase's built-in email service only sends a few emails per hour: enough
+  for personal use; a custom SMTP is needed for more users.
 - No offline mode (no service worker yet); the page needs the network to load.
 - No undo of the last answer.
 - `partOfSpeech` is not displayed: some raw values are codes (`NEG`, `FUT`…).
@@ -244,3 +270,4 @@ kept for statistics, future sync and FSRS parameter optimisation).
 | 2026-12-23 | Free practice and matching never change the FSRS schedule.              |
 | 2026-12-23 | "Learn more" in batches of 5 new words, for the current study day only. |
 | 2026-12-23 | One language setting drives interface and translations; hand-written typed dictionaries, no i18n library. |
+| 2026-12-23 | Supabase: optional account, email one-time code, one JSON row per user with RLS, merge on sync. |

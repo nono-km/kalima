@@ -145,6 +145,30 @@ export const fr = {
     footnote: (days: number) => `Un mot est acquis quand l’algorithme estime que vous le retiendrez au moins ${n(days)} jours.`,
   },
 
+  account: {
+    title: 'Compte et synchronisation',
+    intro:
+      'Facultatif. Connectez-vous pour retrouver votre progression sur tous vos appareils. Votre progression actuelle sera conservée.',
+    email: 'Adresse email',
+    sendCode: 'Recevoir un code',
+    codeSent: (email: string) => `Un code a été envoyé à ${email}. Il peut mettre une minute à arriver.`,
+    code: 'Code reçu par email',
+    signIn: 'Se connecter',
+    otherEmail: 'Changer d’adresse',
+    sending: 'Envoi…',
+    sendFailed: 'Envoi impossible. Vérifiez l’adresse ou réessayez dans quelques minutes.',
+    invalidCode: 'Code incorrect ou expiré.',
+    signedInAs: (email: string) => `Connecté avec ${email}.`,
+    signOut: 'Se déconnecter',
+    signOutNote: 'Après déconnexion, la progression reste sur cet appareil.',
+    status: {
+      idle: '',
+      synced: (time: string) => `Synchronisé à ${time}.`,
+      offline: 'Hors ligne : la synchronisation reprendra au retour du réseau.',
+      error: 'La synchronisation a échoué. Nouvel essai au prochain changement.',
+    },
+  },
+
   settings: {
     goal: 'Objectif de vocabulaire',
     goalHelp: 'Les mots sont introduits du plus fréquent au moins fréquent.',
@@ -161,7 +185,7 @@ export const fr = {
     hide: 'Masquer',
     backup: 'Sauvegarde',
     backupHelp:
-      'Votre progression est enregistrée dans ce navigateur uniquement. Exportez-la régulièrement, surtout sur iPhone, où Safari peut effacer les données d’un site non utilisé pendant plusieurs jours.',
+      'Sans compte, votre progression est enregistrée dans ce navigateur uniquement. Exportez-la régulièrement, surtout sur iPhone, où Safari peut effacer les données d’un site non utilisé pendant plusieurs jours.',
     export: 'Exporter la progression',
     import: 'Importer une sauvegarde',
     backupFileName: 'quran-vocab-sauvegarde',
@@ -171,7 +195,8 @@ export const fr = {
     importFailed: 'Import impossible : ce fichier n’est pas une sauvegarde valide.',
     reset: 'Réinitialiser',
     resetButton: 'Effacer la progression',
-    confirmReset: 'Effacer toute votre progression ? Les réglages seront conservés. Cette action est définitive.',
+    confirmReset:
+      'Effacer toute votre progression, ici et dans votre compte si vous êtes connecté ? Les réglages seront conservés. Cette action est définitive.',
     resetDone: 'Progression effacée.',
     about: (lemmas: number, version: string) =>
       `${n(lemmas)} lemmes, dataset v${version}. Traductions établies par comparaison de sources (Quranic Arabic Corpus, QuranicWords…), sans validation exhaustive par un spécialiste.`,

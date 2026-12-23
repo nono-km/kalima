@@ -29,6 +29,10 @@ jobs:
       - run: npm test
       - run: npm run lint
       - run: npm run build
+        env:
+          # Public values (see .env.example), stored as repository variables.
+          VITE_SUPABASE_URL: ${{ vars.SUPABASE_URL }}
+          VITE_SUPABASE_PUBLISHABLE_KEY: ${{ vars.SUPABASE_PUBLISHABLE_KEY }}
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist

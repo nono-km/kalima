@@ -13,6 +13,8 @@ export interface AppData {
   reviewLog: ReviewLogEntry[]
   /** "Learn more" batches: extra new cards allowed per study day (YYYY-MM-DD). */
   extraNewCards: Record<string, number>
+  /** When the settings were last changed (ISO), so the newest settings win when syncing devices. */
+  settingsUpdatedAt: string | null
 }
 
 /** JSON shape, used for localStorage and backup files. */
@@ -23,6 +25,7 @@ export interface StoredAppData {
   cards: Record<string, StoredCard>
   reviewLog: ReviewLogEntry[]
   extraNewCards: Record<string, number>
+  settingsUpdatedAt: string | null
 }
 
 /** Storage port: localStorage today, Supabase later, same interface. */
@@ -36,6 +39,7 @@ export const emptyAppData = (): AppData => ({
   cards: {},
   reviewLog: [],
   extraNewCards: {},
+  settingsUpdatedAt: null,
 })
 
 export function toStored(data: AppData, now = new Date()): StoredAppData {
@@ -46,6 +50,7 @@ export function toStored(data: AppData, now = new Date()): StoredAppData {
     cards: Object.fromEntries(Object.entries(data.cards).map(([id, card]) => [id, serializeCard(card)])),
     reviewLog: data.reviewLog,
     extraNewCards: data.extraNewCards,
+    settingsUpdatedAt: data.settingsUpdatedAt,
   }
 }
 
@@ -92,5 +97,6 @@ export function fromStored(raw: unknown): AppData {
     reviewLog: raw.reviewLog as ReviewLogEntry[],
     // Added after the first release: absent from older data and backups.
     extraNewCards: isRecord(raw.extraNewCards) ? (raw.extraNewCards as Record<string, number>) : {},
+    settingsUpdatedAt: isValidDateString(raw.settingsUpdatedAt) ? (raw.settingsUpdatedAt as string) : null,
   }
 }

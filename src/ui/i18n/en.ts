@@ -136,6 +136,29 @@ export const en: Messages = {
     footnote: (days) => `A word is acquired when the algorithm estimates you will remember it for at least ${n(days)} days.`,
   },
 
+  account: {
+    title: 'Account and sync',
+    intro: 'Optional. Sign in to get your progress on all your devices. Your current progress is kept.',
+    email: 'Email address',
+    sendCode: 'Get a code',
+    codeSent: (email) => `A code was sent to ${email}. It may take a minute to arrive.`,
+    code: 'Code from the email',
+    signIn: 'Sign in',
+    otherEmail: 'Use another address',
+    sending: 'Sending…',
+    sendFailed: 'Could not send the code. Check the address or try again in a few minutes.',
+    invalidCode: 'Wrong or expired code.',
+    signedInAs: (email) => `Signed in as ${email}.`,
+    signOut: 'Sign out',
+    signOutNote: 'After signing out, your progress stays on this device.',
+    status: {
+      idle: '',
+      synced: (time) => `Synced at ${time}.`,
+      offline: 'Offline: sync will resume when the network is back.',
+      error: 'Sync failed. It will retry at the next change.',
+    },
+  },
+
   settings: {
     goal: 'Vocabulary goal',
     goalHelp: 'Words are introduced from the most to the least frequent.',
@@ -152,7 +175,7 @@ export const en: Messages = {
     hide: 'Hide',
     backup: 'Backup',
     backupHelp:
-      'Your progress is stored in this browser only. Export it regularly, especially on iPhone, where Safari may erase the data of a site left unused for several days.',
+      'Without an account, your progress is stored in this browser only. Export it regularly, especially on iPhone, where Safari may erase the data of a site left unused for several days.',
     export: 'Export progress',
     import: 'Import a backup',
     backupFileName: 'quran-vocab-backup',
@@ -162,7 +185,7 @@ export const en: Messages = {
     importFailed: 'Import failed: this file is not a valid backup.',
     reset: 'Reset',
     resetButton: 'Erase progress',
-    confirmReset: 'Erase all your progress? Settings are kept. This cannot be undone.',
+    confirmReset: 'Erase all your progress, here and in your account if you are signed in? Settings are kept. This cannot be undone.',
     resetDone: 'Progress erased.',
     about: (lemmas, version) =>
       `${n(lemmas)} lemmas, dataset v${version}. Translations established by comparing sources (Quranic Arabic Corpus, QuranicWords…), without exhaustive validation by a specialist.`,

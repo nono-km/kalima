@@ -34,7 +34,10 @@ for stack, commands and decision log.
 - `src/domain/`: pure TypeScript logic (scheduler, queue, progress stats),
   independent from React and storage; covered by Vitest tests.
   `srs.ts` is the only file allowed to import `ts-fsrs`.
-- `src/storage/`: `AppDataRepository` interface; localStorage now, Supabase later.
+- `src/storage/`: localStorage repository (source of truth on the device) and
+  optional Supabase cloud copy (`cloud.ts`, one JSON row per user, RLS in
+  `supabase/schema.sql`); devices are reconciled by `merge.ts` (tested).
+  Schema changes go through the SQL file and the Supabase SQL editor.
   Stored JSON has `schemaVersion` — bump it and migrate if the shape changes.
 - `src/ui/`: React screens; no business rules there (put them in domain + tests).
 - Only the daily "Apprendre" session records FSRS answers; practice and games never do.

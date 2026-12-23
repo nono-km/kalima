@@ -1,5 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { createLocalStorageRepository } from './storage/localStorageRepository'
+import type { AppData } from './storage/appData'
+import { AccountPanel } from './ui/AccountPanel'
 import { createI18n, I18nContext, type Messages } from './ui/i18n'
 import { LearnScreen, type LearnMode } from './ui/LearnScreen'
 import { LexiconScreen } from './ui/LexiconScreen'
@@ -7,6 +9,7 @@ import { PracticeScreen } from './ui/PracticeScreen'
 import { ProgressScreen } from './ui/ProgressScreen'
 import { SettingsScreen } from './ui/SettingsScreen'
 import { useAppData } from './ui/useAppData'
+import { useCloudSync } from './ui/useCloudSync'
 
 const repository = createLocalStorageRepository()
 
@@ -26,6 +29,7 @@ function App() {
   const [learnMode, setLearnMode] = useState<LearnMode>('home')
   const [inPractice, setInPractice] = useState(false)
   const { data, studyState, lastAnswerAt, answer, learnMore, updateSettings, replaceData } = useAppData(repository)
+  const cloud = useCloudSync(data, replaceData)
   const language = data.settings.translationLanguage
   const i18n = useMemo(() => createI18n(language), [language])
   // Lets screen readers and the browser (hyphenation, fonts) know the page language.
@@ -33,6 +37,12 @@ function App() {
     document.documentElement.lang = language
   }, [language])
   const fullScreen = (tab === 'learn' && learnMode !== 'home') || (tab === 'practice' && inPractice)
+
+  /** Import and reset replace the progress everywhere, including the cloud copy. */
+  function replaceEverywhere(next: AppData) {
+    cloud.replaceCloudOnNextSync()
+    replaceData(next)
+  }
 
   function selectTab(id: TabId) {
     setTab(id)
@@ -59,7 +69,12 @@ function App() {
           {tab === 'practice' && <PracticeScreen studyState={studyState} inRound={inPractice} onRoundChange={setInPractice} />}
           {tab === 'lexicon' && <LexiconScreen studyState={studyState} />}
           {tab === 'progress' && <ProgressScreen studyState={studyState} />}
-          {tab === 'settings' && <SettingsScreen data={data} onChange={updateSettings} onReplaceData={replaceData} />}
+          {tab === 'settings' && <SettingsScreen
+              data={data}
+              onChange={updateSettings}
+              onReplaceData={replaceEverywhere}
+              account={<AccountPanel email={cloud.email} status={cloud.status} lastSyncedAt={cloud.lastSyncedAt} />}
+            />}
         </main>
 
         {!fullScreen && (

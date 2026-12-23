@@ -1,4 +1,4 @@
-import { useRef, useState, type ChangeEvent } from 'react'
+import { useRef, useState, type ChangeEvent, type ReactNode } from 'react'
 import { GOAL_PRESETS, NEW_CARDS_PER_DAY_PRESETS, type Settings } from '../domain/settings'
 import type { TranslationLanguage } from '../domain/vocab'
 import { emptyAppData, fromStored, toStored, type AppData } from '../storage/appData'
@@ -9,6 +9,8 @@ interface SettingsScreenProps {
   data: AppData
   onChange: (changes: Partial<Settings>) => void
   onReplaceData: (data: AppData) => void
+  /** Account and sync panel, shown first. */
+  account: ReactNode
 }
 
 const LANGUAGES: { value: TranslationLanguage; label: string }[] = [
@@ -17,7 +19,7 @@ const LANGUAGES: { value: TranslationLanguage; label: string }[] = [
   { value: 'en', label: 'English' },
 ]
 
-export function SettingsScreen({ data, onChange, onReplaceData }: SettingsScreenProps) {
+export function SettingsScreen({ data, onChange, onReplaceData, account }: SettingsScreenProps) {
   const { t } = useI18n()
   const { settings } = data
   const total = dataset.entries.length
@@ -62,6 +64,7 @@ export function SettingsScreen({ data, onChange, onReplaceData }: SettingsScreen
 
   return (
     <section className="settings">
+      {account}
       <fieldset className="field">
         <legend>{t.settings.goal}</legend>
         <p className="field-help">{t.settings.goalHelp}</p>

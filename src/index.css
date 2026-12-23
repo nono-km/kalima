@@ -1106,3 +1106,40 @@ button {
   font-size: 0.875rem;
   text-align: center;
 }
+
+/* Account --------------------------------------------------------------- */
+
+.account-form {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.input-label {
+  display: grid;
+  gap: 0.4rem;
+  color: var(--secondary);
+  font-size: 0.875rem;
+}
+
+.code-input {
+  font-size: 1.5rem;
+  letter-spacing: 0.3em;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.link-button {
+  justify-self: center;
+  min-height: 2.75rem;
+  border: 0;
+  background: none;
+  color: var(--secondary);
+  font: inherit;
+  font-size: 0.875rem;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.field-error {
+  color: var(--danger);
+}

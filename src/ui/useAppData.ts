@@ -25,7 +25,11 @@ export function useAppData(repository: AppDataRepository) {
   }, [])
 
   const updateSettings = useCallback((changes: Partial<Settings>) => {
-    setData((current) => ({ ...current, settings: { ...current.settings, ...changes } }))
+    setData((current) => ({
+      ...current,
+      settings: { ...current.settings, ...changes },
+      settingsUpdatedAt: new Date().toISOString(),
+    }))
   }, [])
 
   /** Allows one more batch of new words today. */
