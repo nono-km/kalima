@@ -35,7 +35,7 @@ export function ListeningChoice({ entry, pool, onDone }: ListeningChoiceProps) {
   }, [answered, choices, correct, entry.lemma, onDone])
 
   return (
-    <div className="game">
+    <div className="game game-choice">
       <div className="card game-card">
         <button type="button" className="listen-big" onClick={() => speakArabic(entry.lemma)} aria-keyshortcuts="L">
           <svg viewBox="0 0 24 24" aria-hidden="true">

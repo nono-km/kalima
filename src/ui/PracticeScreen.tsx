@@ -130,7 +130,8 @@ export function PracticeScreen({ studyState, inRound, onRoundChange }: PracticeS
         {t.practice.intro}
       </p>
 
-      <fieldset className="field">
+      <div className="field">
+<fieldset className="field-set">
         <legend>{t.practice.whichWords}</legend>
         <div className="option-grid">
           {PRACTICE_SETS.map((value) => {
@@ -147,8 +148,10 @@ export function PracticeScreen({ studyState, inRound, onRoundChange }: PracticeS
           })}
         </div>
       </fieldset>
+</div>
 
-      <fieldset className="field">
+      <div className="field">
+<fieldset className="field-set">
         <legend>{t.practice.whichExercise}</legend>
         <div className="option-grid">
           {available.map((value) => (
@@ -162,15 +165,18 @@ export function PracticeScreen({ studyState, inRound, onRoundChange }: PracticeS
           ))}
         </div>
       </fieldset>
+</div>
 
-      {!enough && (
-        <p className="field-help">
-          {pool.length === 0 ? t.practice.noWords : t.practice.needAtLeast(MIN_WORDS[mode])}
-        </p>
-      )}
-      <button type="button" className="key key-primary" disabled={!enough} onClick={start}>
-        {t.practice.start}
-      </button>
+      <div className="practice-footer">
+        {!enough && (
+          <p className="field-help">
+            {pool.length === 0 ? t.practice.noWords : t.practice.needAtLeast(MIN_WORDS[mode])}
+          </p>
+        )}
+        <button type="button" className="key key-primary" disabled={!enough} onClick={start}>
+          {t.practice.start}
+        </button>
+      </div>
     </section>
   )
 }

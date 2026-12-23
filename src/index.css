@@ -35,6 +35,14 @@
   background: var(--background);
   -webkit-text-size-adjust: 100%;
   -webkit-tap-highlight-color: transparent;
+  /* No double-tap zoom, no rubber-band scrolling of the whole page. */
+  touch-action: manipulation;
+  overscroll-behavior: none;
+  /* Content starts below the status bar plus the blur iOS draws under it. */
+  --top-space: calc(env(safe-area-inset-top) + 1.25rem);
+  --bottom-space: calc(env(safe-area-inset-bottom) + 0.75rem);
+  /* Height of the tab bar, for elements that stick above it. */
+  --tabs-height: calc(var(--tap) + 0.7rem + env(safe-area-inset-bottom));
 }
 
 *,
@@ -79,11 +87,26 @@ button {
 }
 
 .screen {
-  padding: max(var(--gutter), env(safe-area-inset-top)) var(--gutter) 2rem;
+  padding: max(var(--gutter), var(--top-space)) var(--gutter) 2rem;
+}
+
+/* Sessions and games fill exactly one screen: nothing to scroll, actions in thumb reach. */
+.app-fullscreen {
+  height: 100dvh;
+  min-height: 0;
 }
 
 .app-fullscreen .screen {
-  padding-bottom: max(1rem, env(safe-area-inset-bottom));
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  padding-top: max(1rem, var(--top-space));
+  padding-bottom: max(1rem, var(--bottom-space));
+}
+
+.app-fullscreen .screen > * {
+  flex: 1;
+  min-height: 0;
 }
 
 .tabs {
@@ -243,9 +266,14 @@ button {
 
 .session {
   display: grid;
-  grid-template-rows: auto 1fr auto;
-  gap: 1.25rem;
-  min-height: calc(100dvh - 3rem);
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  gap: 1rem;
+}
+
+/* A long card back scrolls inside the card; the buttons below stay in place. */
+.session > .card {
+  overflow-y: auto;
+  overscroll-behavior: contain;
 }
 
 .session-bar {
@@ -625,9 +653,17 @@ button {
   background: var(--surface);
 }
 
+.field-set {
+  display: grid;
+  gap: 0.75rem;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
 .field legend {
-  float: left; /* keeps the legend inside the panel instead of on its border */
-  width: 100%;
+  margin-bottom: 0.75rem; /* a legend is not a grid item: the gap does not apply */
   padding: 0;
   font-family: var(--font-display);
   font-size: 1.125rem;
@@ -720,7 +756,10 @@ button {
 }
 
 .key:disabled {
-  opacity: 0.4;
+  /* Opaque, so a disabled key never lets content show through. */
+  background: var(--track);
+  color: var(--tertiary);
+  box-shadow: none;
   cursor: not-allowed;
   transform: none;
 }
@@ -754,6 +793,15 @@ button {
   display: grid;
   grid-template-rows: auto 1fr auto;
   gap: 1rem;
+}
+
+/* Choice games: the word on top, the answers low on the screen, within thumb reach. */
+.game-choice {
+  grid-template-rows: minmax(0, 1fr) auto auto;
+}
+
+.game-choice .game-card {
+  align-content: center;
 }
 
 .game-card {
@@ -930,8 +978,9 @@ button {
   z-index: 1;
   display: grid;
   gap: 0.75rem;
-  margin: 0 calc(-1 * var(--gutter));
-  padding: 0.75rem var(--gutter);
+  /* Takes over the screen's top padding, so once stuck it also covers the status bar. */
+  margin: calc(-1 * max(var(--gutter), var(--top-space))) calc(-1 * var(--gutter)) 0;
+  padding: max(var(--gutter), var(--top-space)) var(--gutter) 0.75rem;
   background: color-mix(in srgb, var(--background) 90%, transparent);
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
@@ -1142,4 +1191,16 @@ button {
 
 .field-error {
   color: var(--danger);
+}
+
+/* Stays visible above the tab bar while the options scroll. */
+.practice-footer {
+  position: sticky;
+  bottom: var(--tabs-height);
+  z-index: 1;
+  display: grid;
+  gap: 0.75rem;
+  margin: 0 calc(-1 * var(--gutter));
+  padding: 0.75rem var(--gutter);
+  background: var(--background);
 }

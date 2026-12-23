@@ -36,7 +36,7 @@ export function MultipleChoice({ entry, pool, showTransliteration, onDone }: Mul
   }, [answered, choices, correct, onDone])
 
   return (
-    <div className="game">
+    <div className="game game-choice">
       <div className="card game-card">
         <div className="card-front">
           <span className="card-lemma" lang="ar" dir="rtl">

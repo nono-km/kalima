@@ -65,7 +65,8 @@ export function SettingsScreen({ data, onChange, onReplaceData, account }: Setti
   return (
     <section className="settings">
       {account}
-      <fieldset className="field">
+      <div className="field">
+<fieldset className="field-set">
         <legend>{t.settings.goal}</legend>
         <p className="field-help">{t.settings.goalHelp}</p>
         <div className="choices">
@@ -80,8 +81,10 @@ export function SettingsScreen({ data, onChange, onReplaceData, account }: Setti
           ))}
         </div>
       </fieldset>
+</div>
 
-      <fieldset className="field">
+      <div className="field">
+<fieldset className="field-set">
         <legend>{t.settings.newPerDay}</legend>
         <div className="choices">
           {NEW_CARDS_PER_DAY_PRESETS.map((count) => (
@@ -98,8 +101,10 @@ export function SettingsScreen({ data, onChange, onReplaceData, account }: Setti
         </div>
         <p className="field-help">{t.settings.newPerDayHelp}</p>
       </fieldset>
+</div>
 
-      <fieldset className="field">
+      <div className="field">
+<fieldset className="field-set">
         <legend>{t.settings.language}</legend>
         <p className="field-help">{t.settings.languageHelp}</p>
         <div className="choices">
@@ -116,8 +121,10 @@ export function SettingsScreen({ data, onChange, onReplaceData, account }: Setti
           ))}
         </div>
       </fieldset>
+</div>
 
-      <fieldset className="field">
+      <div className="field">
+<fieldset className="field-set">
         <legend>{t.settings.pronunciation}</legend>
         <p className="field-help">{t.settings.pronunciationHelp}</p>
         <div className="choices">
@@ -137,8 +144,10 @@ export function SettingsScreen({ data, onChange, onReplaceData, account }: Setti
           ))}
         </div>
       </fieldset>
+</div>
 
-      <fieldset className="field">
+      <div className="field">
+<fieldset className="field-set">
         <legend>{t.settings.backup}</legend>
         <p className="field-help">{t.settings.backupHelp}</p>
         <div className="actions">
@@ -156,13 +165,16 @@ export function SettingsScreen({ data, onChange, onReplaceData, account }: Setti
           </p>
         )}
       </fieldset>
+</div>
 
-      <fieldset className="field">
+      <div className="field">
+<fieldset className="field-set">
         <legend>{t.settings.reset}</legend>
         <button type="button" className="key key-danger" onClick={resetProgress}>
           {t.settings.resetButton}
         </button>
       </fieldset>
+</div>
 
       <p className="about">{t.settings.about(total, dataset.datasetVersion)}</p>
     </section>

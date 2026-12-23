@@ -53,7 +53,8 @@ export function AccountPanel({ email, status, lastSyncedAt }: AccountPanelProps)
   const statusText = status === 'synced' ? t.account.status.synced(time ?? '') : t.account.status[status]
 
   return (
-    <fieldset className="field">
+    <div className="field">
+<fieldset className="field-set">
       <legend>{t.account.title}</legend>
       {email ? (
         <>
@@ -120,5 +121,6 @@ export function AccountPanel({ email, status, lastSyncedAt }: AccountPanelProps)
         </form>
       )}
     </fieldset>
+</div>
   )
 }
