@@ -36,7 +36,6 @@ function App() {
   useEffect(() => {
     document.documentElement.lang = language
   }, [language])
-  const fullScreen = (tab === 'learn' && learnMode !== 'home') || (tab === 'practice' && inPractice)
 
   /** Import and reset replace the progress everywhere, including the cloud copy. */
   function replaceEverywhere(next: AppData) {
@@ -53,7 +52,8 @@ function App() {
 
   return (
     <I18nContext value={i18n}>
-      <div className={fullScreen ? 'app app-fullscreen' : 'app'}>
+      {/* While a session is shown, CSS hides the tab bar (.app:has(.session)). */}
+      <div className="app">
         <main className="screen">
           {tab === 'learn' && (
             <LearnScreen
@@ -77,24 +77,22 @@ function App() {
             />}
         </main>
 
-        {!fullScreen && (
-          <nav className="tabs" aria-label={i18n.t.tabs.navigation}>
-            {TABS.map(({ id, icon }) => (
-              <button
-                key={id}
-                type="button"
-                className="tab"
-                aria-current={tab === id ? 'page' : undefined}
-                onClick={() => selectTab(id)}
-              >
-                <svg viewBox="0 0 24 24" aria-hidden="true">
-                  <path d={icon} />
-                </svg>
-                {i18n.t.tabs[id]}
-              </button>
-            ))}
-          </nav>
-        )}
+        <nav className="tabs" aria-label={i18n.t.tabs.navigation}>
+          {TABS.map(({ id, icon }) => (
+            <button
+              key={id}
+              type="button"
+              className="tab"
+              aria-current={tab === id ? 'page' : undefined}
+              onClick={() => selectTab(id)}
+            >
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d={icon} />
+              </svg>
+              {i18n.t.tabs[id]}
+            </button>
+          ))}
+        </nav>
       </div>
     </I18nContext>
   )
