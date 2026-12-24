@@ -67,6 +67,13 @@ export const en: Messages = {
     learnMoreNote: 'Each new word adds a few reviews over the following days.',
     goalDiscovered: (goal) => `You have discovered all ${n(goal)} words of your goal.`,
     raiseGoal: (goal) => `Go to ${n(goal)} words`,
+    streak: (days) => (days === 0 ? 'Start a streak today' : `${n(days)}-day streak`),
+    nextNewWord: 'Next word to discover',
+    nextReview: 'Next review',
+    planReviews: 'to review',
+    planNew: (count) => (count === 1 ? 'new word' : 'new words'),
+    goalProgress: (studied, goal) => `${n(studied)} of ${n(goal)} words discovered`,
+    goalCoverage: (pct) => `Your goal covers ${percent(pct)} of the words of the Qur’an.`,
   },
 
   games: {

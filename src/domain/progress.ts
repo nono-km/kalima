@@ -86,3 +86,19 @@ export function dailyActivity(state: StudyState, now: Date, days: number): Daily
   }
   return result
 }
+
+/**
+ * Consecutive study days with at least one answer, ending today. A streak not yet
+ * extended today still counts until the day is over (yesterday's run is kept).
+ */
+export function studyStreak(state: StudyState, now: Date): number {
+  const days = new Set(state.reviewLog.map((log) => studyDayKey(new Date(log.reviewedAt))))
+  const cursor = studyDayStart(now)
+  if (!days.has(studyDayKey(cursor))) cursor.setDate(cursor.getDate() - 1)
+  let streak = 0
+  while (days.has(studyDayKey(cursor))) {
+    streak += 1
+    cursor.setDate(cursor.getDate() - 1)
+  }
+  return streak
+}

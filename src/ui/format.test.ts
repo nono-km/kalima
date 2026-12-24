@@ -20,4 +20,9 @@ describe('formatters', () => {
     expect(formatters('fr').delay(from, after(2 * 365 * 24 * 60))).toBe('2 ans')
     expect(formatters('en').delay(from, after(60 * 24 * 60))).toBe('2 mo')
   })
+
+  it('formats a day as a heading', () => {
+    expect(formatters('fr').day(new Date(2026, 11, 24))).toBe('Jeudi 24 décembre')
+    expect(formatters('en').day(new Date(2026, 11, 24))).toBe('Thursday 24 December')
+  })
 })

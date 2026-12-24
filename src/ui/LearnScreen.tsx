@@ -8,6 +8,7 @@ import {
   type LearnStep,
 } from '../domain/learnSession'
 import { dueEntries, LEARN_MORE_BATCH, remainingNewToday, unseenEntries, type StudyState } from '../domain/queue'
+import { studyStreak, summarizeProgress } from '../domain/progress'
 import { GOAL_PRESETS } from '../domain/settings'
 import { previewDueDates, REVIEW_RATINGS, type ReviewRating } from '../domain/srs'
 import { studyDayKey } from '../domain/studyDay'
@@ -95,24 +96,86 @@ export function LearnScreen(props: LearnScreenProps) {
   const goalExhausted = unseenEntries(studyState).length === 0
   const nextGoal = [...GOAL_PRESETS, studyState.entries.length].find((goal) => goal > studyState.settings.goal)
 
-  return (
-    <section className="today">
-      {step ? (
-        <>
-          <p className="hero-number">{format.integer(dueCount + newCount)}</p>
-          <p className="today-summary">{t.learn.todaySummary(dueCount, newCount)}</p>
-          <div className="today-actions">
-            <button type="button" className="key key-primary" onClick={startSession}>
-              {t.learn.start}
-            </button>
-          </div>
-        </>
-      ) : (
-        <>
-          <p className="today-summary today-summary-large">{mode === 'session' ? t.learn.sessionDone : t.learn.dayDone}</p>
-          <p className="today-detail">{t.learn.dayDoneDetail}</p>
+  const summary = summarizeProgress(studyState, now)
+  const goal = summary.goalBreakdown
+  const discovered = goal.acquired + goal.learning
 
-          <div className="today-actions">
+  return (
+    <section className="today home">
+      <header className="home-header">
+        <h1 className="home-date">{format.day(now)}</h1>
+        <p className="streak">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M12 3c1 4 5 5.5 5 10a5 5 0 0 1-10 0c0-2.5 1.5-4 2.5-5 .3 1.6 1.2 2.6 2.5 3C12 8.5 11 6 12 3z" />
+          </svg>
+          {t.learn.streak(studyStreak(studyState, now))}
+        </p>
+      </header>
+
+      {step ? (
+        <article className="hero-card">
+          <p className="hero-kicker">{step.kind === 'discover' ? t.learn.nextNewWord : t.learn.nextReview}</p>
+          <p className="hero-word" lang="ar" dir="rtl">
+            {step.entry.lemma}
+          </p>
+          {dueCount + newCount === 0 ? (
+            <p className="hero-soon">{t.learn.todaySummary(0, 0)}</p>
+          ) : (
+          <dl className="plan">
+            <div>
+              <dt>{t.learn.planReviews}</dt>
+              <dd>{format.integer(dueCount)}</dd>
+            </div>
+            <div>
+              <dt>{t.learn.planNew(newCount)}</dt>
+              <dd>{format.integer(newCount)}</dd>
+            </div>
+          </dl>
+          )}
+        </article>
+      ) : (
+        <article className="hero-card hero-card-done">
+          <svg className="hero-check" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M5 12.5l4.5 4.5L19 7.5" />
+          </svg>
+          <p className="today-summary-large">{mode === 'session' ? t.learn.sessionDone : t.learn.dayDone}</p>
+          <p className="today-detail">{t.learn.dayDoneDetail}</p>
+        </article>
+      )}
+
+      <section className="goal-card">
+        <svg className="goal-ring" viewBox="0 0 44 44" role="img" aria-label={t.learn.goalProgress(discovered, summary.goal)}>
+          <circle className="goal-ring-track" cx="22" cy="22" r="18" pathLength="100" />
+          <circle
+            className="goal-ring-learning"
+            cx="22"
+            cy="22"
+            r="18"
+            pathLength="100"
+            strokeDasharray={`${(discovered / summary.goal) * 100} 100`}
+          />
+          <circle
+            className="goal-ring-acquired"
+            cx="22"
+            cy="22"
+            r="18"
+            pathLength="100"
+            strokeDasharray={`${(goal.acquired / summary.goal) * 100} 100`}
+          />
+        </svg>
+        <div>
+          <p className="goal-title">{t.learn.goalProgress(discovered, summary.goal)}</p>
+          <p className="goal-detail">{t.learn.goalCoverage(summary.goalCoveragePct)}</p>
+        </div>
+      </section>
+
+      <div className="today-actions">
+        {step ? (
+          <button type="button" className="key key-primary" onClick={startSession}>
+            {t.learn.start}
+          </button>
+        ) : (
+          <>
             {todaysNewWords.length >= MATCHING_MIN_WORDS && (
               <button type="button" className="key key-secondary" onClick={startMatching}>
                 {t.learn.matchToday}
@@ -134,9 +197,9 @@ export function LearnScreen(props: LearnScreenProps) {
                 </button>
               </>
             )}
-          </div>
-        </>
-      )}
+          </>
+        )}
+      </div>
     </section>
   )
 }

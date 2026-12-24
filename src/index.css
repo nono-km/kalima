@@ -5,14 +5,19 @@
 
 :root {
   --background: #050505;
-  --surface: #121110; /* barely lifted: the interface stays almost invisible */
+  --surface: rgb(255 248 235 / 0.055); /* frosted glass over the ambient light */
+  --surface-strong: rgb(255 248 235 / 0.09);
+  --glass-edge: rgb(255 248 235 / 0.12);
+  --glass-shine: inset 0 1px 0 rgb(255 255 255 / 0.1);
+  --glass-blur: blur(28px) saturate(170%);
+  --glass-shadow: 0 12px 32px rgb(0 0 0 / 0.35);
   --label: #f3ece0;
   --secondary: #a39a8c;
   --tertiary: #8c8476; /* ≥ 4.5:1 on surface */
-  --separator: #26231f;
-  --track: #1d1b18;
+  --separator: rgb(255 248 235 / 0.09);
+  --track: rgb(255 248 235 / 0.07);
   --accent: #ffb547; /* the single light */
-  --accent-soft: #2e2210;
+  --accent-soft: rgb(255 181 71 / 0.14);
   --on-accent: #1a1003;
   --key-edge: #a86a12; /* ledge a primary key sinks onto */
   --glow: #ffb54733;
@@ -1108,7 +1113,11 @@ button {
   /* Holds the screen's top space itself, so once stuck it also covers the status bar. */
   margin: 0 calc(-1 * var(--gutter));
   padding: var(--top-space) var(--gutter) 0.75rem;
-  background: var(--background);
+  /* Opaque: the list scrolls beneath, and WebKit does not blur it inside the
+     masked scroller. */
+  background: rgb(8 7 6);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
 }
 
 .search {
@@ -1254,7 +1263,10 @@ button {
   padding: 1rem;
   border: 1px solid var(--separator);
   border-radius: var(--radius-md);
-  background: var(--background);
+  background: rgb(22 20 18 / 0.72);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+  box-shadow: var(--glass-shine), var(--glass-shadow);
   color: var(--label);
 }
 
@@ -1263,7 +1275,9 @@ button {
 }
 
 .sheet::backdrop {
-  background: rgb(0 0 0 / 0.7);
+  background: rgb(0 0 0 / 0.45);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
 }
 
 .sheet-header {
@@ -1345,5 +1359,278 @@ button {
   gap: 0.75rem;
   margin: 0 calc(-1 * var(--gutter));
   padding: 1.5rem var(--gutter) var(--fade);
-  background: linear-gradient(to bottom, transparent, var(--background) 1.5rem);
+  background: linear-gradient(to bottom, transparent, rgb(5 5 5 / 0.7) 1.5rem);
+}
+
+/* Glass ------------------------------------------------------------------ */
+
+/* The ambient light the glass refracts: a warm glow from above, a faint cool one
+   below. Fixed behind the whole app, so every screen shares it. */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background:
+    radial-gradient(60% 45% at 18% 0%, rgb(255 170 60 / 0.22), transparent 70%),
+    radial-gradient(55% 40% at 100% 30%, rgb(255 120 40 / 0.1), transparent 70%),
+    radial-gradient(70% 45% at 50% 105%, rgb(70 110 160 / 0.14), transparent 70%),
+    var(--background);
+}
+
+:root {
+  background: var(--background);
+}
+
+body {
+  background: transparent;
+}
+
+/* Every raised surface is frosted glass: translucent fill, blur, a lit top edge. */
+.tabs,
+.panel,
+.card,
+.word-list,
+.notice,
+.search,
+.choice span,
+.option,
+.tile,
+.hero-card,
+.goal-card,
+.streak {
+  border-color: var(--glass-edge);
+  background: linear-gradient(180deg, var(--surface-strong), var(--surface));
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+  box-shadow: var(--glass-shine);
+}
+
+.tabs {
+  box-shadow: var(--glass-shine), var(--glass-shadow);
+}
+
+.tab[aria-current='page'] {
+  background: rgb(255 248 235 / 0.1);
+  box-shadow: var(--glass-shine);
+}
+
+/* Primary key: a lit amber pill with a soft sheen instead of a flat block. */
+.key-primary {
+  background: linear-gradient(180deg, #ffc76b, var(--accent) 55%, #f2a232);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.45),
+    0 var(--key-depth) 0 var(--ledge),
+    0 10px 28px rgb(255 181 71 / 0.22);
+}
+
+.key-primary:active {
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.45);
+}
+
+.key-secondary {
+  border: 1px solid rgb(255 181 71 / 0.22);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+}
+
+/* Home ------------------------------------------------------------------- */
+
+.home {
+  gap: 1rem;
+}
+
+.home-header {
+  display: grid;
+  justify-items: start;
+  gap: 0.75rem;
+}
+
+.home-date {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 2rem;
+  font-weight: 700;
+  line-height: 1.15;
+}
+
+.streak {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin: 0;
+  padding: 0.4rem 0.85rem 0.4rem 0.65rem;
+  border: 1px solid var(--glass-edge);
+  border-radius: 999px;
+  color: var(--accent);
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.streak svg {
+  width: 1.1rem;
+  height: 1.1rem;
+  fill: rgb(255 181 71 / 0.25);
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linejoin: round;
+}
+
+/* Streak at the top; the word, the goal and the action grouped low, near the thumb. */
+.home > .home-header {
+  margin-top: 0;
+}
+
+.home > .hero-card {
+  margin-top: auto;
+}
+
+.home > .today-actions {
+  margin-top: 0;
+  padding-top: 0.5rem;
+}
+
+/* The word itself is the hero: the next Arabic word, large, on a pane of glass. */
+
+.hero-card {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 0.25rem;
+  overflow: hidden;
+  padding: 1.5rem 1.25rem 1.25rem;
+  border: 1px solid var(--glass-edge);
+  border-radius: 28px;
+  text-align: center;
+}
+
+/* A warm light behind the word, as if the glass caught it. */
+.hero-card::before {
+  content: '';
+  position: absolute;
+  inset: -30% 15% 35%;
+  z-index: -1;
+  background: radial-gradient(closest-side, rgb(255 181 71 / 0.28), transparent);
+  filter: blur(10px);
+}
+
+.hero-kicker {
+  margin: 0;
+  color: var(--accent);
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+
+.hero-word {
+  margin: 0;
+  font-family: var(--font-arabic);
+  font-size: clamp(4.5rem, 24vw, 6.5rem);
+  line-height: 1.7;
+  text-shadow: 0 0 40px rgb(255 181 71 / 0.35);
+}
+
+.plan {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.5rem;
+  width: 100%;
+  margin: 0.5rem 0 0;
+}
+
+.plan div {
+  display: flex;
+  flex-direction: column-reverse;
+  padding: 0.75rem;
+  border-radius: var(--radius-sm);
+  background: rgb(255 248 235 / 0.06);
+}
+
+.plan dd {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 1.75rem;
+  font-weight: 700;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+}
+
+.plan dt {
+  color: var(--secondary);
+  font-size: 0.8125rem;
+}
+
+.hero-card-done {
+  gap: 0.5rem;
+  padding-block: 2rem;
+}
+
+.hero-check {
+  width: 3.5rem;
+  height: 3.5rem;
+  padding: 0.75rem;
+  border-radius: 50%;
+  background: var(--accent-soft);
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.goal-card {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  gap: 1rem;
+  padding: 1rem 1.25rem;
+  border: 1px solid var(--glass-edge);
+  border-radius: var(--radius-md);
+}
+
+.goal-ring {
+  width: 3.5rem;
+  height: 3.5rem;
+  transform: rotate(-90deg);
+}
+
+.goal-ring circle {
+  fill: none;
+  stroke-width: 4.5;
+  stroke-linecap: round;
+}
+
+.goal-ring-track {
+  stroke: var(--track);
+}
+
+.goal-ring-learning {
+  stroke: var(--learning);
+}
+
+.goal-ring-acquired {
+  stroke: var(--accent);
+}
+
+.goal-title {
+  margin: 0;
+  font-weight: 600;
+}
+
+.goal-detail {
+  margin: 0.15rem 0 0;
+  color: var(--secondary);
+  font-size: 0.875rem;
+  line-height: 1.35;
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  :root {
+    --surface: #121110;
+    --surface-strong: #171513;
+  }
+}
+
+.hero-soon {
+  margin: 0.5rem 0 0;
+  color: var(--secondary);
 }

@@ -5,6 +5,8 @@ import type { TranslationLanguage } from '../domain/vocab'
 export interface Formatters {
   integer: (value: number) => string
   percent: (value: number) => string
+  /** Weekday and date, capitalised for a heading: "Jeudi 24 décembre". */
+  day: (date: Date) => string
   /** Compact delay until a due date, used on rating buttons: "1 min", "14 h", "5 d"… */
   delay: (from: Date, to: Date) => string
 }
@@ -19,9 +21,12 @@ export function formatters(language: TranslationLanguage): Formatters {
   const integerFormat = new Intl.NumberFormat(locale)
   const decimalFormat = new Intl.NumberFormat(locale, { maximumFractionDigits: 1 })
   const units = DELAY_UNITS[language]
+  const dayFormat = new Intl.DateTimeFormat(locale, { weekday: 'long', day: 'numeric', month: 'long' })
 
   return {
     integer: (value) => integerFormat.format(value),
+    // "jeudi 24 décembre" → "Jeudi 24 décembre": it is shown as a heading.
+    day: (date) => dayFormat.format(date).replace(/^./, (first) => first.toUpperCase()),
     // French puts a space before "%", English does not.
     percent: (value) => `${decimalFormat.format(value)}${language === 'fr' ? ' %' : '%'}`,
     delay(from, to) {

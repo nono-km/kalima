@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { nextLearnStep, startLearnSession } from './learnSession'
-import { dailyActivity, summarizeProgress } from './progress'
+import { dailyActivity, studyStreak, summarizeProgress } from './progress'
 import {
   addLearnMoreBatch,
   isDue,
@@ -162,6 +162,26 @@ describe('progress', () => {
       { day: '2026-01-09', reviews: 1 },
       { day: '2026-01-10', reviews: 2 },
     ])
+  })
+})
+
+describe('study streak', () => {
+  const now = at(2026, 1, 10, 9)
+
+  it('counts consecutive study days ending today', () => {
+    let state = makeState(5)
+    state = answer(state, 'wn_test1', 'good', at(2026, 1, 8, 10))
+    state = answer(state, 'wn_test2', 'good', at(2026, 1, 9, 10))
+    state = answer(state, 'wn_test3', 'good', now)
+    expect(studyStreak(state, now)).toBe(3)
+  })
+
+  it('keeps yesterday’s streak until today is over, and breaks on a missed day', () => {
+    let state = makeState(5)
+    state = answer(state, 'wn_test1', 'good', at(2026, 1, 7, 10))
+    state = answer(state, 'wn_test2', 'good', at(2026, 1, 9, 10))
+    expect(studyStreak(state, now)).toBe(1)
+    expect(studyStreak(makeState(5), now)).toBe(0)
   })
 })
 

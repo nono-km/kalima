@@ -71,6 +71,13 @@ export const fr = {
     learnMoreNote: 'Chaque nouveau mot ajoute quelques révisions les jours suivants.',
     goalDiscovered: (goal: number) => `Vous avez découvert les ${n(goal)} mots de votre objectif.`,
     raiseGoal: (goal: number) => `Passer à ${n(goal)} mots`,
+    streak: (days: number) => (days === 0 ? 'Première série aujourd’hui' : `${n(days)} jour${s(days)} d’affilée`),
+    nextNewWord: 'Prochain mot à découvrir',
+    nextReview: 'Prochaine révision',
+    planReviews: 'à réviser',
+    planNew: (count: number): string => (count > 1 ? 'nouveaux mots' : 'nouveau mot'),
+    goalProgress: (studied: number, goal: number) => `${n(studied)} mots découverts sur ${n(goal)}`,
+    goalCoverage: (pct: number) => `Votre objectif couvre ${percent(pct)} des mots du Coran.`,
   },
 
   games: {
