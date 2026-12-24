@@ -11,8 +11,21 @@ export function useAppData(repository: AppDataRepository) {
   // Time of the last answer: lets screens pick the next card without waiting for a clock tick.
   const [lastAnswerAt, setLastAnswerAt] = useState<Date | null>(null)
 
+  // Saving can fail (storage full, or refused by the browser): the app keeps working
+  // from memory and tells the user to export, instead of stopping on a blank screen.
+  const [saveFailed, setSaveFailed] = useState(false)
+
   useEffect(() => {
-    repository.save(data)
+    // The outcome only exists once storage has been written: state set from the effect.
+    let failed = false
+    try {
+      repository.save(data)
+    } catch (error) {
+      console.error('Progress could not be saved on this device.', error)
+      failed = true
+    }
+    // oxlint-disable-next-line react/set-state-in-effect
+    setSaveFailed(failed)
   }, [data, repository])
 
   const answer = useCallback((lemmaId: string, rating: ReviewRating) => {
@@ -42,5 +55,5 @@ export function useAppData(repository: AppDataRepository) {
 
   const studyState: StudyState = useMemo(() => ({ entries: dataset.entries, ...data }), [data])
 
-  return { data, studyState, lastAnswerAt, answer, learnMore, updateSettings, replaceData: setData }
+  return { data, studyState, saveFailed, lastAnswerAt, answer, learnMore, updateSettings, replaceData: setData }
 }

@@ -19,6 +19,13 @@ export const fr = {
     settings: 'Réglages',
   },
 
+  notices: {
+    updateAvailable: 'Une nouvelle version est disponible.',
+    reload: 'Recharger',
+    saveFailed: 'Votre progression ne peut plus être enregistrée sur cet appareil. Exportez-la pour ne rien perdre.',
+    openSettings: 'Exporter',
+  },
+
   common: {
     quitSession: 'Quitter la session',
     sessionProgress: 'Progression de la session',

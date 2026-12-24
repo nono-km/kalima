@@ -16,6 +16,13 @@ export const en: Messages = {
     settings: 'Settings',
   },
 
+  notices: {
+    updateAvailable: 'A new version is available.',
+    reload: 'Reload',
+    saveFailed: 'Your progress can no longer be saved on this device. Export it so nothing is lost.',
+    openSettings: 'Export',
+  },
+
   common: {
     quitSession: 'Quit session',
     sessionProgress: 'Session progress',

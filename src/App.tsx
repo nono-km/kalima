@@ -10,6 +10,7 @@ import { ProgressScreen } from './ui/ProgressScreen'
 import { SettingsScreen } from './ui/SettingsScreen'
 import { useAppData } from './ui/useAppData'
 import { useCloudSync } from './ui/useCloudSync'
+import { useUpdateAvailable } from './ui/update'
 
 const repository = createLocalStorageRepository()
 
@@ -28,8 +29,9 @@ function App() {
   const [tab, setTab] = useState<TabId>('learn')
   const [learnMode, setLearnMode] = useState<LearnMode>('home')
   const [inPractice, setInPractice] = useState(false)
-  const { data, studyState, lastAnswerAt, answer, learnMore, updateSettings, replaceData } = useAppData(repository)
+  const { data, studyState, saveFailed, lastAnswerAt, answer, learnMore, updateSettings, replaceData } = useAppData(repository)
   const cloud = useCloudSync(data, replaceData)
+  const updateAvailable = useUpdateAvailable()
   const language = data.settings.translationLanguage
   const i18n = useMemo(() => createI18n(language), [language])
   // Lets screen readers and the browser (hyphenation, fonts) know the page language.
@@ -77,6 +79,26 @@ function App() {
               account={<AccountPanel email={cloud.email} status={cloud.status} lastSyncedAt={cloud.lastSyncedAt} />}
             />}
         </main>
+
+        {/* Not during a session (CSS): a reload there would lose the session in progress. */}
+        {updateAvailable && !saveFailed && (
+          <div className="notice" role="status">
+            <p>{i18n.t.notices.updateAvailable}</p>
+            <button type="button" onClick={() => location.reload()}>
+              {i18n.t.notices.reload}
+            </button>
+          </div>
+        )}
+        {saveFailed && (
+          <div className="notice notice-danger" role="alert">
+            <p>{i18n.t.notices.saveFailed}</p>
+            {tab !== 'settings' && (
+              <button type="button" onClick={() => selectTab('settings')}>
+                {i18n.t.notices.openSettings}
+              </button>
+            )}
+          </div>
+        )}
 
         <nav className="tabs" aria-label={i18n.t.tabs.navigation}>
           {TABS.map(({ id, icon }) => (
