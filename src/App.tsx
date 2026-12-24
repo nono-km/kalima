@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useLayoutEffect, useMemo, useState } from 'react'
 import { createLocalStorageRepository } from './storage/localStorageRepository'
 import type { AppData } from './storage/appData'
 import { AccountPanel } from './ui/AccountPanel'
@@ -38,6 +38,12 @@ function App() {
   useEffect(() => {
     document.documentElement.lang = language
   }, [language])
+  // The "modern" style lives in theme-modern.css, scoped to this class. Applied
+  // before paint, so the page never flashes the other style.
+  const modern = data.settings.style !== 'minimal'
+  useLayoutEffect(() => {
+    document.documentElement.classList.toggle('modern', modern)
+  }, [modern])
 
   /** Import and reset replace the progress everywhere, including the cloud copy. */
   function replaceEverywhere(next: AppData) {

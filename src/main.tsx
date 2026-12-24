@@ -4,6 +4,7 @@ import '@fontsource/amiri-quran/400.css'
 import '@fontsource/space-grotesk/500.css'
 import '@fontsource/space-grotesk/700.css'
 import './index.css'
+import './theme-modern.css'
 import App from './App.tsx'
 
 // The app keeps a single size, like a native app. iOS Safari ignores

@@ -1,0 +1,352 @@
+/* "Moderne" style: frosted glass over a warm light, capsule keys, a richer home
+   screen. Active when <html> has the `modern` class (Settings → Style); without
+   it, index.css alone draws the "Épuré" style. */
+
+:root.modern {
+  --surface: rgb(255 248 235 / 0.055);
+  --surface-strong: rgb(255 248 235 / 0.09);
+  --glass-edge: rgb(255 248 235 / 0.12);
+  --glass-shine: inset 0 1px 0 rgb(255 255 255 / 0.1);
+  --glass-blur: blur(28px) saturate(170%);
+  --glass-shadow: 0 12px 32px rgb(0 0 0 / 0.35);
+  --separator: rgb(255 248 235 / 0.09);
+  --track: rgb(255 248 235 / 0.07);
+  --accent-soft: rgb(255 181 71 / 0.14);
+}
+
+/* Opaque: the list scrolls beneath, and WebKit does not blur it inside the masked
+   scroller. */
+:where(:root.modern) .lexicon-controls {
+  background: rgb(8 7 6);
+}
+
+:where(:root.modern) .sheet {
+  background: rgb(22 20 18 / 0.72);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+  box-shadow: var(--glass-shine), var(--glass-shadow);
+}
+
+:where(:root.modern) .sheet::backdrop {
+  background: rgb(0 0 0 / 0.45);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+}
+
+:where(:root.modern) .practice-footer {
+  background: linear-gradient(to bottom, transparent, rgb(5 5 5 / 0.7) 1.5rem);
+}
+
+/* One light source, the same on every screen: a warm lamp just above the top of
+   the screen, which the glass surfaces catch on their upper edge. */
+:where(:root.modern) body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background:
+    radial-gradient(100% 42% at 50% -8%, rgb(255 181 71 / 0.24), transparent 75%),
+    var(--background);
+}
+
+:root.modern {
+  background: var(--background);
+}
+
+:where(:root.modern) body {
+  background: transparent;
+}
+
+/* Every raised surface is frosted glass: translucent fill, blur, a lit top edge. */
+:where(:root.modern) .tabs,
+:where(:root.modern) .panel,
+:where(:root.modern) .card,
+:where(:root.modern) .word-list,
+:where(:root.modern) .notice,
+:where(:root.modern) .search,
+:where(:root.modern) .choice span,
+:where(:root.modern) .option,
+:where(:root.modern) .tile,
+:where(:root.modern) .hero-card,
+:where(:root.modern) .goal-card,
+:where(:root.modern) .streak {
+  border-color: var(--glass-edge);
+  background: linear-gradient(180deg, var(--surface-strong), var(--surface));
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+  box-shadow: var(--glass-shine);
+}
+
+:where(:root.modern) .tabs {
+  box-shadow: var(--glass-shine), var(--glass-shadow);
+}
+
+:where(:root.modern) .tab[aria-current='page'] {
+  background: rgb(255 248 235 / 0.1);
+  box-shadow: var(--glass-shine);
+}
+
+/* Keys: flat capsules, like iOS. The primary one is amber-tinted glass that
+   catches the light; the secondary one is clear glass. No ledge: a press only
+   dims and shrinks the key slightly. */
+:root.modern {
+  --key-depth: 0px;
+}
+
+:where(:root.modern) .key {
+  border-radius: 999px;
+  min-height: 3.5rem;
+  letter-spacing: -0.01em;
+  transition:
+    transform 120ms ease-out,
+    opacity 120ms ease-out;
+}
+
+:where(:root.modern) .key:active {
+  transform: scale(0.98);
+  opacity: 0.85;
+}
+
+:where(:root.modern) .key-primary {
+  background: linear-gradient(180deg, rgb(255 200 105 / 0.82), rgb(255 172 52 / 0.62));
+  color: #1f1406;
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+  box-shadow:
+    inset 0 1px 0 rgb(255 240 210 / 0.55),
+    inset 0 0 0 1px rgb(255 200 120 / 0.35),
+    0 8px 30px rgb(255 181 71 / 0.22);
+}
+
+:where(:root.modern) .key-primary:active {
+  box-shadow:
+    inset 0 1px 0 rgb(255 240 210 / 0.55),
+    inset 0 0 0 1px rgb(255 200 120 / 0.35);
+}
+
+:where(:root.modern) .key-secondary {
+  background: rgb(255 248 235 / 0.08);
+  color: var(--label);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+  box-shadow:
+    var(--glass-shine),
+    inset 0 0 0 1px var(--glass-edge);
+}
+
+:where(:root.modern) .key-secondary:active {
+  box-shadow: inset 0 0 0 1px var(--glass-edge);
+}
+
+/* Home ------------------------------------------------------------------- */
+
+:where(:root.modern) .home {
+  gap: 1rem;
+}
+
+:where(:root.modern) .home-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+:where(:root.modern) .home-brand {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 1.75rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+:where(:root.modern) .streak {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin: 0;
+  padding: 0.4rem 0.85rem 0.4rem 0.65rem;
+  border: 1px solid var(--glass-edge);
+  border-radius: 999px;
+  color: var(--accent);
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+:where(:root.modern) .streak svg {
+  width: 1.1rem;
+  height: 1.1rem;
+  fill: rgb(255 181 71 / 0.25);
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linejoin: round;
+}
+
+/* Brand and streak at the top; the word card takes the free space between them
+   and the goal, so the action stays within thumb reach. */
+:where(:root.modern) .home > .home-header {
+  margin-top: 0;
+}
+
+:where(:root.modern) .home > .hero-card {
+  flex: 1;
+  align-content: center;
+  margin-top: 0;
+}
+
+:where(:root.modern) .home > .today-actions {
+  margin-top: 0;
+  padding-top: 0.5rem;
+}
+
+/* The word itself is the hero: the next Arabic word, large, on a pane of glass. */
+
+:where(:root.modern) .hero-card {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 0.25rem;
+  overflow: hidden;
+  padding: 1.5rem 1.25rem 1.25rem;
+  border: 1px solid var(--glass-edge);
+  border-radius: 28px;
+  text-align: center;
+}
+
+/* The word is the light source: it glows, lights the glass around it from
+   within, and the card spills that warm light onto the background. */
+:where(:root.modern) .hero-card::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: radial-gradient(60% 55% at 50% 42%, rgb(255 181 71 / 0.3), transparent 75%);
+}
+
+:where(:root.modern) .home .hero-card {
+  box-shadow:
+    var(--glass-shine),
+    0 0 90px rgb(255 181 71 / 0.16);
+}
+
+:where(:root.modern) .hero-kicker {
+  margin: 0;
+  color: var(--accent);
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+
+:where(:root.modern) .hero-word {
+  margin: 0;
+  font-family: var(--font-arabic);
+  font-size: clamp(4.5rem, 24vw, 6.5rem);
+  line-height: 1.7;
+  text-shadow:
+    0 0 24px rgb(255 200 120 / 0.55),
+    0 0 60px rgb(255 181 71 / 0.35);
+}
+
+:where(:root.modern) .plan {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.5rem;
+  width: 100%;
+  margin: 0.5rem 0 0;
+}
+
+:where(:root.modern) .plan div {
+  display: flex;
+  flex-direction: column-reverse;
+  padding: 0.75rem;
+  border-radius: var(--radius-sm);
+  background: rgb(255 248 235 / 0.06);
+}
+
+:where(:root.modern) .plan dd {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 1.75rem;
+  font-weight: 700;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+}
+
+:where(:root.modern) .plan dt {
+  color: var(--secondary);
+  font-size: 0.8125rem;
+}
+
+:where(:root.modern) .hero-card-done {
+  gap: 0.5rem;
+  padding-block: 2rem;
+}
+
+:where(:root.modern) .hero-check {
+  width: 3.5rem;
+  height: 3.5rem;
+  padding: 0.75rem;
+  border-radius: 50%;
+  background: var(--accent-soft);
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+:where(:root.modern) .goal-card {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  gap: 1rem;
+  padding: 1rem 1.25rem;
+  border: 1px solid var(--glass-edge);
+  border-radius: var(--radius-md);
+}
+
+:where(:root.modern) .goal-ring {
+  width: 3.5rem;
+  height: 3.5rem;
+  transform: rotate(-90deg);
+}
+
+:where(:root.modern) .goal-ring circle {
+  fill: none;
+  stroke-width: 4.5;
+  stroke-linecap: round;
+}
+
+:where(:root.modern) .goal-ring-track {
+  stroke: var(--track);
+}
+
+:where(:root.modern) .goal-ring-learning {
+  stroke: var(--learning);
+}
+
+:where(:root.modern) .goal-ring-acquired {
+  stroke: var(--accent);
+}
+
+:where(:root.modern) .goal-title {
+  margin: 0;
+  font-weight: 600;
+}
+
+:where(:root.modern) .goal-detail {
+  margin: 0.15rem 0 0;
+  color: var(--secondary);
+  font-size: 0.875rem;
+  line-height: 1.35;
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  :root.modern {
+    --surface: #121110;
+    --surface-strong: #171513;
+  }
+}
+
+:where(:root.modern) .hero-soon {
+  margin: 0.5rem 0 0;
+  color: var(--secondary);
+}

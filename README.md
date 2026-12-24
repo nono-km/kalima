@@ -274,3 +274,4 @@ kept for statistics, future sync and FSRS parameter optimisation).
 | 2026-12-23 | "Learn more" in batches of 5 new words, for the current study day only. |
 | 2026-12-23 | One language setting drives interface and translations; hand-written typed dictionaries, no i18n library. |
 | 2026-12-23 | Supabase: optional account, email one-time code, one JSON row per user with RLS, merge on sync. |
+| 2026-12-24 | Two selectable styles while user feedback comes in: "Moderne" (glass, default, `src/theme-modern.css` scoped to `html.modern`) and "Épuré" (first design, `index.css` alone). Keep one later. |

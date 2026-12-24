@@ -96,6 +96,59 @@ export function LearnScreen(props: LearnScreenProps) {
   const goalExhausted = unseenEntries(studyState).length === 0
   const nextGoal = [...GOAL_PRESETS, studyState.entries.length].find((goal) => goal > studyState.settings.goal)
 
+  const actions = (
+    <div className="today-actions">
+      {step ? (
+        <button type="button" className="key key-primary" onClick={startSession}>
+          {t.learn.start}
+        </button>
+      ) : (
+        <>
+          {todaysNewWords.length >= MATCHING_MIN_WORDS && (
+            <button type="button" className="key key-secondary" onClick={startMatching}>
+              {t.learn.matchToday}
+            </button>
+          )}
+          {!goalExhausted && (
+            <>
+              <button type="button" className="key key-primary" onClick={learnMore}>
+                {t.learn.learnMore(LEARN_MORE_BATCH)}
+              </button>
+              <p className="today-note">{t.learn.learnMoreNote}</p>
+            </>
+          )}
+          {goalExhausted && nextGoal && (
+            <>
+              <p className="today-note">{t.learn.goalDiscovered(studyState.settings.goal)}</p>
+              <button type="button" className="key key-primary" onClick={() => onRaiseGoal(nextGoal)}>
+                {t.learn.raiseGoal(nextGoal)}
+              </button>
+            </>
+          )}
+        </>
+      )}
+    </div>
+  )
+
+  if (studyState.settings.style === 'minimal') {
+    return (
+      <section className="today">
+        {step ? (
+          <>
+            <p className="hero-number">{format.integer(dueCount + newCount)}</p>
+            <p className="today-summary">{t.learn.todaySummary(dueCount, newCount)}</p>
+          </>
+        ) : (
+          <>
+            <p className="today-summary today-summary-large">{mode === 'session' ? t.learn.sessionDone : t.learn.dayDone}</p>
+            <p className="today-detail">{t.learn.dayDoneDetail}</p>
+          </>
+        )}
+        {actions}
+      </section>
+    )
+  }
+
   const summary = summarizeProgress(studyState, now)
   const goal = summary.goalBreakdown
   const discovered = goal.acquired + goal.learning
@@ -103,7 +156,7 @@ export function LearnScreen(props: LearnScreenProps) {
   return (
     <section className="today home">
       <header className="home-header">
-        <h1 className="home-date">{format.day(now)}</h1>
+        <p className="home-brand">Kalima</p>
         <p className="streak">
           <svg viewBox="0 0 24 24" aria-hidden="true">
             <path d="M12 3c1 4 5 5.5 5 10a5 5 0 0 1-10 0c0-2.5 1.5-4 2.5-5 .3 1.6 1.2 2.6 2.5 3C12 8.5 11 6 12 3z" />
@@ -121,16 +174,16 @@ export function LearnScreen(props: LearnScreenProps) {
           {dueCount + newCount === 0 ? (
             <p className="hero-soon">{t.learn.todaySummary(0, 0)}</p>
           ) : (
-          <dl className="plan">
-            <div>
-              <dt>{t.learn.planReviews}</dt>
-              <dd>{format.integer(dueCount)}</dd>
-            </div>
-            <div>
-              <dt>{t.learn.planNew(newCount)}</dt>
-              <dd>{format.integer(newCount)}</dd>
-            </div>
-          </dl>
+            <dl className="plan">
+              <div>
+                <dt>{t.learn.planReviews}</dt>
+                <dd>{format.integer(dueCount)}</dd>
+              </div>
+              <div>
+                <dt>{t.learn.planNew(newCount)}</dt>
+                <dd>{format.integer(newCount)}</dd>
+              </div>
+            </dl>
           )}
         </article>
       ) : (
@@ -169,37 +222,7 @@ export function LearnScreen(props: LearnScreenProps) {
         </div>
       </section>
 
-      <div className="today-actions">
-        {step ? (
-          <button type="button" className="key key-primary" onClick={startSession}>
-            {t.learn.start}
-          </button>
-        ) : (
-          <>
-            {todaysNewWords.length >= MATCHING_MIN_WORDS && (
-              <button type="button" className="key key-secondary" onClick={startMatching}>
-                {t.learn.matchToday}
-              </button>
-            )}
-            {!goalExhausted && (
-              <>
-                <button type="button" className="key key-primary" onClick={learnMore}>
-                  {t.learn.learnMore(LEARN_MORE_BATCH)}
-                </button>
-                <p className="today-note">{t.learn.learnMoreNote}</p>
-              </>
-            )}
-            {goalExhausted && nextGoal && (
-              <>
-                <p className="today-note">{t.learn.goalDiscovered(studyState.settings.goal)}</p>
-                <button type="button" className="key key-primary" onClick={() => onRaiseGoal(nextGoal)}>
-                  {t.learn.raiseGoal(nextGoal)}
-                </button>
-              </>
-            )}
-          </>
-        )}
-      </div>
+      {actions}
     </section>
   )
 }

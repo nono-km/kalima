@@ -1,5 +1,5 @@
 import { useRef, useState, type ChangeEvent, type ReactNode } from 'react'
-import { GOAL_PRESETS, NEW_CARDS_PER_DAY_PRESETS, type Settings } from '../domain/settings'
+import { APP_STYLES, GOAL_PRESETS, NEW_CARDS_PER_DAY_PRESETS, type Settings } from '../domain/settings'
 import type { TranslationLanguage } from '../domain/vocab'
 import { emptyAppData, fromStored, toStored, type AppData } from '../storage/appData'
 import { useI18n } from './i18n'
@@ -117,6 +117,21 @@ export function SettingsScreen({ data, onChange, onReplaceData, account }: Setti
                   onChange={() => onChange({ translationLanguage: value })}
                 />
                 <span lang={value}>{label}</span>
+              </label>
+            ))}
+          </div>
+        </fieldset>
+      </div>
+
+      <div className="field">
+        <fieldset className="field-set">
+          <legend>{t.settings.style}</legend>
+          <p className="field-help">{t.settings.styleHelp}</p>
+          <div className="choices">
+            {APP_STYLES.map((style) => (
+              <label key={style} className="choice">
+                <input type="radio" name="style" checked={settings.style === style} onChange={() => onChange({ style })} />
+                <span>{t.settings.styles[style]}</span>
               </label>
             ))}
           </div>

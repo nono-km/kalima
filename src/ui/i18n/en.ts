@@ -187,6 +187,9 @@ export const en: Messages = {
       'Transliteration shown on the back, under the Arabic word, once you have tried to read it. Generated automatically from the vowel marks: a help, not a reference.',
     show: 'Show',
     hide: 'Hide',
+    style: 'Style',
+    styleHelp: 'How the app looks.',
+    styles: { modern: 'Modern', minimal: 'Minimal' },
     backup: 'Backup',
     backupHelp:
       'Without an account, your progress is stored in this browser only. Export it regularly, especially on iPhone, where Safari may erase the data of a site left unused for several days.',

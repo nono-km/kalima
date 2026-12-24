@@ -2,6 +2,7 @@
 
 import type { WordStatus } from '../../domain/lexicon'
 import type { PracticeMode, PracticeSet } from '../../domain/practice'
+import type { AppStyle } from '../../domain/settings'
 import type { ReviewRating } from '../../domain/srs'
 import type { LemmaCategory } from '../../domain/vocab'
 import { formatters } from '../format'
@@ -197,6 +198,9 @@ export const fr = {
       'Translittération affichée au verso, sous le mot arabe, après avoir essayé de le lire. Générée automatiquement à partir des voyelles : c’est une aide, pas une référence.',
     show: 'Afficher',
     hide: 'Masquer',
+    style: 'Style',
+    styleHelp: 'Apparence de l’application.',
+    styles: { modern: 'Moderne', minimal: 'Épuré' } satisfies Record<AppStyle, string>,
     backup: 'Sauvegarde',
     backupHelp:
       'Sans compte, votre progression est enregistrée dans ce navigateur uniquement. Exportez-la régulièrement, surtout sur iPhone, où Safari peut effacer les données d’un site non utilisé pendant plusieurs jours.',
