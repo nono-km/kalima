@@ -138,6 +138,14 @@
   box-shadow: inset 0 0 0 1px var(--glass-edge);
 }
 
+/* The glass --track is translucent: a disabled key stays opaque, so the content
+   scrolling beneath a sticky footer never shows through it. */
+:where(:root.modern) .key:disabled {
+  background: #1a1917;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
 /* Home ------------------------------------------------------------------- */
 
 :where(:root.modern) .home {

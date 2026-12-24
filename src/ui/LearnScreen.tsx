@@ -130,9 +130,23 @@ export function LearnScreen(props: LearnScreenProps) {
     </div>
   )
 
+  const summary = summarizeProgress(studyState, now)
+  const goal = summary.goalBreakdown
+  const discovered = goal.acquired + goal.learning
+  const streak = (
+    <p className="streak">
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M12 3c1 4 5 5.5 5 10a5 5 0 0 1-10 0c0-2.5 1.5-4 2.5-5 .3 1.6 1.2 2.6 2.5 3C12 8.5 11 6 12 3z" />
+      </svg>
+      {t.learn.streak(studyStreak(studyState, now))}
+    </p>
+  )
+
   if (studyState.settings.style === 'minimal') {
+    const share = (count: number) => `${(count / summary.goal) * 100}%`
     return (
-      <section className="today">
+      <section className="today today-minimal">
+        {streak}
         {step ? (
           <>
             <p className="hero-number">{format.integer(dueCount + newCount)}</p>
@@ -144,25 +158,24 @@ export function LearnScreen(props: LearnScreenProps) {
             <p className="today-detail">{t.learn.dayDoneDetail}</p>
           </>
         )}
+        <div className="today-goal">
+          <div className="goal-bar" role="img" aria-label={t.learn.goalProgress(discovered, summary.goal)}>
+            <span className="goal-bar-acquired" style={{ width: share(goal.acquired) }} />
+            <span className="goal-bar-learning" style={{ width: share(goal.learning) }} />
+          </div>
+          <p className="today-goal-label">{t.learn.goalProgress(discovered, summary.goal)}</p>
+          <p className="today-goal-label">{t.learn.goalCoverage(summary.goalCoveragePct)}</p>
+        </div>
         {actions}
       </section>
     )
   }
 
-  const summary = summarizeProgress(studyState, now)
-  const goal = summary.goalBreakdown
-  const discovered = goal.acquired + goal.learning
-
   return (
     <section className="today home">
       <header className="home-header">
         <p className="home-brand">Kalima</p>
-        <p className="streak">
-          <svg viewBox="0 0 24 24" aria-hidden="true">
-            <path d="M12 3c1 4 5 5.5 5 10a5 5 0 0 1-10 0c0-2.5 1.5-4 2.5-5 .3 1.6 1.2 2.6 2.5 3C12 8.5 11 6 12 3z" />
-          </svg>
-          {t.learn.streak(studyStreak(studyState, now))}
-        </p>
+        {streak}
       </header>
 
       {step ? (
