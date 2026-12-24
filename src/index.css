@@ -322,6 +322,12 @@ button {
   gap: 1rem;
 }
 
+/* A game holds its own buttons: it takes the card and button rows, so its buttons
+   end on the same line as the learning session's. */
+.session > .game {
+  grid-row: 2 / -1;
+}
+
 /* A long card back scrolls inside the card; the buttons below stay in place. */
 .session > .card {
   overflow-y: auto;
@@ -359,7 +365,11 @@ button {
   text-align: end;
 }
 
+/* Content sits at the bottom of the reserved slot: every step's buttons end on the
+   same line, whatever their height. */
 .session-actions {
+  display: grid;
+  align-content: end;
   min-height: calc(3.75rem + var(--key-depth));
 }
 
@@ -1074,10 +1084,15 @@ button {
   outline: none;
 }
 
+/* Runs to the screen edges, as on iOS: a chip cut by the screen edge reads as
+   "scroll for more", one cut inside the margin reads as a layout bug. */
 .filters {
   display: flex;
   gap: 0.375rem;
+  margin: 0 calc(-1 * var(--gutter));
+  padding: 0 var(--gutter);
   overflow-x: auto;
+  scroll-padding: 0 var(--gutter);
   scrollbar-width: none;
 }
 

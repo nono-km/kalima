@@ -81,6 +81,18 @@ describe('choices', () => {
     }
   })
 
+  it('never offers two distractors with the same Arabic form', () => {
+    // Like مَا, noun and particle: same form, different meanings, close ranks.
+    const twinA = makeEntry(2, { lemma: 'مَا' })
+    const twinB = makeEntry(3, { lemma: 'مَا' })
+    const pool = [entries[0], twinA, twinB, ...entries.slice(3, 6)]
+    // Spread seeds: small ones start with near-zero draws and barely shuffle.
+    for (let seed = 1; seed < 40; seed += 1) {
+      const lemmas = buildChoices(entries[0], pool, 'fr', 4, seeded(seed * 104_729)).map((e) => e.lemma)
+      expect(new Set(lemmas).size).toBe(lemmas.length)
+    }
+  })
+
   it('picks matching pairs with unique forms and answers', () => {
     const duplicates = [makeEntry(1), makeEntry(2, { lemma: 'كَلِمَة1' }), makeEntry(3), makeEntry(4)]
     const set = pickMatchingSet(duplicates, 'fr', 4, seeded())

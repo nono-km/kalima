@@ -167,12 +167,14 @@ export function PracticeScreen({ studyState, inRound, onRoundChange }: PracticeS
         </fieldset>
       </div>
 
+      {/* In the page flow, not in the sticky footer: only the button follows the scroll. */}
+      {!enough && (
+        <p className="field-help">
+          {pool.length === 0 ? t.practice.noWords : t.practice.needAtLeast(MIN_WORDS[mode])}
+        </p>
+      )}
+
       <div className="practice-footer">
-        {!enough && (
-          <p className="field-help">
-            {pool.length === 0 ? t.practice.noWords : t.practice.needAtLeast(MIN_WORDS[mode])}
-          </p>
-        )}
         <button type="button" className="key key-primary" disabled={!enough} onClick={start}>
           {t.practice.start}
         </button>

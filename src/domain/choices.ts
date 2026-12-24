@@ -18,7 +18,8 @@ export function shuffle<T>(items: readonly T[], random: Random = Math.random): T
 export const DISTRACTOR_RANK_WINDOW = 30
 
 /**
- * The correct entry plus `count - 1` distractors with a different answer text, shuffled.
+ * The correct entry plus `count - 1` distractors with a different answer text and a
+ * different Arabic form (the listening game shows forms, not answers), shuffled.
  * Distractors of the same category are preferred (a verb among verbs is a harder choice).
  */
 export function buildChoices(
@@ -30,11 +31,11 @@ export function buildChoices(
 ): VocabEntry[] {
   const answer = (entry: VocabEntry) => entry.translations[language].flashcard
   const seenAnswers = new Set([answer(target)])
+  const seenLemmas = new Set([target.lemma]) // a homograph of the target would be a second correct answer
   const candidates = shuffle(
     entries.filter(
       (entry) =>
         entry.id !== target.id &&
-        entry.lemma !== target.lemma && // a homograph would be a second correct answer
         Math.abs(entry.rank - target.rank) <= DISTRACTOR_RANK_WINDOW,
     ),
     random,
@@ -43,8 +44,9 @@ export function buildChoices(
   const distractors: VocabEntry[] = []
   for (const candidate of candidates) {
     if (distractors.length === count - 1) break
-    if (seenAnswers.has(answer(candidate))) continue
+    if (seenAnswers.has(answer(candidate)) || seenLemmas.has(candidate.lemma)) continue
     seenAnswers.add(answer(candidate))
+    seenLemmas.add(candidate.lemma)
     distractors.push(candidate)
   }
   return shuffle([target, ...distractors], random)
