@@ -201,6 +201,17 @@
   margin-top: 0;
 }
 
+/* Label at the top, counts pinned to the bottom, the word centred in the space
+   between them. */
+:where(:root.modern) .home > .hero-card:not(.hero-card-done) {
+  grid-template-rows: auto 1fr auto;
+  align-content: stretch;
+}
+
+:where(:root.modern) .home .hero-word {
+  align-self: center;
+}
+
 :where(:root.modern) .home > .today-actions {
   margin-top: 0;
   padding-top: 0.5rem;
@@ -247,7 +258,8 @@
   margin: 0;
   font-family: var(--font-arabic);
   font-size: clamp(4.5rem, 24vw, 6.5rem);
-  line-height: 1.7;
+  /* Tall enough for the marks Amiri Quran draws far below the letters (kasra). */
+  line-height: 2.2;
   text-shadow:
     0 0 24px rgb(255 200 120 / 0.55),
     0 0 60px rgb(255 181 71 / 0.35);
